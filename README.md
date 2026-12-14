@@ -1,2 +1,2 @@
 # Prospects
-Prospects — a text-based football career sim. Manage energy, talent, grades, and money across a week of choices as a young player fighting to make it. Built in Python.
+Prospects is a text-based football career simulator built in Python. You play a young player balancing training, study, rest, and a social life — every choice costs energy and moves your stats. The goal isn't glory yet; it's surviving the week and proving you've got what it takes. Currently in early development: v0.1 is a playable one-week prototype. Future versions will add seasons, random events, and a 2D football match engine.
