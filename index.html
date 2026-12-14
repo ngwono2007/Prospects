@@ -8,359 +8,1058 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', system-ui, monospace;
+      font-family: 'Segoe UI', system-ui, sans-serif;
       background: #0f1115;
       color: #e6edf3;
-      padding: 2rem 1rem;
-      max-width: 720px;
+      padding: 1rem;
+      max-width: 920px;
       margin: auto;
     }
-    h1 { font-size: 1.4rem; letter-spacing: 1px; margin: 0; }
-    .subtitle { color: #8b949e; font-size: 0.85rem; margin-bottom: 1.2rem; }
+    h1 { font-size: 1.3rem; margin: 0; letter-spacing: 1px; }
+    .subtitle { color: #8b949e; font-size: 0.78rem; margin-bottom: 0.6rem; }
 
-    .week-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
+    #setup { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:1rem; margin-bottom:1rem; }
+    .setup-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+    label { font-size:0.82rem; color:#8b949e; display:block; margin-bottom:4px; }
+    input[type="text"], select {
+      background:#0f1115; color:#e6edf3; border:1px solid #30363d;
+      border-radius:6px; padding:8px; width:100%; font-family:inherit; font-size:0.9rem;
     }
-    .dots { letter-spacing: 4px; color: #58a6ff; }
+    #avatar-preview {
+      display:flex; align-items:center; gap:12px;
+      background:#1c2128; border:1px solid #30363d; border-radius:8px;
+      padding:8px 12px; margin-bottom:10px;
+    }
+    #avatar-preview img { width:56px; height:56px; border-radius:50%; background:#0f1115; border:2px solid #58a6ff; }
+    #start-btn { width:100%; background:#238636; color:#fff; border:1px solid #2ea043; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer; }
 
-    #coach {
-      background: #1c2128;
-      border-left: 3px solid #d29922;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      color: #d29922;
-      margin-bottom: 12px;
-      border-radius: 0 6px 6px 0;
+    .top-panel { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:10px 14px; margin-bottom:8px; }
+    .age-header {
+      font-size: 1.1rem; font-weight: bold; color: #58a6ff;
+      margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap:10px;
     }
+    .age-left { display:flex; align-items:center; gap:10px; }
+    .header-avatar { width:40px; height:40px; border-radius:50%; background:#0f1115; border:2px solid #3fb950; }
+    .club-tag { font-size: 0.82rem; color: #3fb950; font-weight: normal; text-align:right; }
+    .progress-bg { background:#21262d; height:10px; border-radius:5px; overflow:hidden; margin-bottom:6px; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,#58a6ff,#3fb950); transition:width 0.2s; }
+    .week-dots { font-size:0.75rem; letter-spacing:2px; color:#58a6ff; }
 
-    #stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .stat-box {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .stat-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: #8b949e;
-      margin-bottom: 6px;
-    }
-    .stat-label b { color: #e6edf3; }
-    .bar-bg { background: #21262d; height: 8px; border-radius: 4px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.25s ease; }
+    #tabs { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-bottom:10px; }
+    .tab-btn { background:#161b22; color:#8b949e; border:1px solid #30363d; padding:8px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:0.82rem; text-align:center; }
+    .tab-btn.active { background:#21262d; color:#58a6ff; border-color:#58a6ff; }
 
-    #log {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 1rem;
-      min-height: 120px;
-      margin-bottom: 12px;
-      line-height: 1.6;
-      font-size: 0.95rem;
-    }
-    .log-line { margin: 4px 0; }
-    .log-good { color: #3fb950; }
-    .log-bad { color: #f85149; }
-    .log-event { color: #d29922; font-weight: bold; }
-    .log-muted { color: #8b949e; font-style: italic; }
+    #content-box { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:12px; min-height:430px; margin-bottom:10px; }
+    .section-title { font-size:1rem; color:#58a6ff; margin:0 0 8px 0; border-bottom:1px solid #30363d; padding-bottom:4px; }
+    .sub-desc { font-size:0.8rem; color:#8b949e; margin-bottom:10px; }
 
-    #buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    button {
-      background: #21262d;
-      color: #e6edf3;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 12px;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-family: inherit;
+    .info-banner { background:#1c2128; border-left:3px solid #3fb950; padding:6px 10px; font-size:0.82rem; color:#a5d6ff; margin-bottom:10px; border-radius:0 4px 4px 0; }
+    .warn-banner { background:#2d1e1e; border-left:3px solid #f85149; padding:6px 10px; font-size:0.82rem; color:#ffa198; margin-bottom:10px; border-radius:0 4px 4px 0; }
+
+    #stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:12px; }
+    .stat-box { background:#1c2128; border:1px solid #30363d; border-radius:6px; padding:6px 8px; }
+    .stat-label { display:flex; justify-content:space-between; font-size:0.75rem; color:#8b949e; margin-bottom:4px; }
+    .stat-label b { color:#e6edf3; }
+    .bar-bg { background:#21262d; height:5px; border-radius:3px; overflow:hidden; }
+    .bar-fill { height:100%; border-radius:3px; }
+
+    .action-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .action-btn { background:#21262d; color:#e6edf3; border:1px solid #30363d; border-radius:6px; padding:8px 10px; text-align:left; cursor:pointer; font-family:inherit; }
+    .action-btn:hover:not(:disabled) { background:#30363d; border-color:#58a6ff; }
+    .action-btn:disabled { opacity:0.4; cursor:not-allowed; }
+    .btn-title { font-weight:bold; font-size:0.85rem; display:block; }
+    .btn-desc { font-size:0.72rem; color:#8b949e; display:block; margin-top:2px; }
+
+    #log-box { background:#0f1115; border:1px solid #30363d; border-radius:6px; padding:8px; max-height:160px; overflow-y:auto; font-size:0.82rem; line-height:1.45; margin-top:10px; }
+    .log-good { color:#3fb950; }
+    .log-bad { color:#f85149; }
+    .log-event { color:#d29922; font-weight:bold; }
+    .log-money { color:#e3b341; }
+    .log-muted { color:#8b949e; font-style:italic; }
+
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:8px; }
+    th, td { border-bottom:1px solid #30363d; padding:5px 6px; text-align:left; }
+    th { color:#8b949e; }
+
+    .next-week-btn { width:100%; background:#1f6feb; color:#fff; border:1px solid #388bfd; border-radius:8px; padding:12px; font-weight:bold; font-size:1rem; cursor:pointer; text-align:center; }
+    .next-week-btn:hover { background:#388bfd; }
+
+    #age18-modal {
+      background:#1c2128; border:2px solid #d29922; border-radius:8px;
+      padding:14px; margin-bottom:10px;
     }
-    button:hover:not(:disabled) {
-      background: #30363d;
-      border-color: #58a6ff;
-      transform: translateY(-1px);
-    }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-title { font-weight: bold; font-size: 0.95rem; display: block; }
-    .btn-desc { font-size: 0.78rem; color: #8b949e; margin-top: 2px; display: block; }
+    #age18-modal h3 { margin:0 0 6px 0; color:#d29922; font-size:1rem; }
+    #age18-modal p { margin:0 0 10px 0; font-size:0.85rem; color:#e6edf3; }
   </style>
 </head>
 <body>
   <h1>PROSPECTS</h1>
-  <div class="subtitle">v0.4 — 5 Weeks to the Academy Trial</div>
+  <div class="subtitle">v4.6 — Football Career, College & Life Simulator</div>
 
-  <div class="week-bar">
-    <span id="day-text">Week 1 · Day 1</span>
-    <span id="day-dots" class="dots"></span>
+  <div id="setup">
+    <div class="setup-grid">
+      <div>
+        <label for="player-name"><b>Player Name:</b></label>
+        <input type="text" id="player-name" value="Rookie" placeholder="Enter name">
+      </div>
+      <div>
+        <label for="player-position"><b>Position:</b></label>
+        <select id="player-position">
+          <option value="Striker">⚽ Striker (Goals & Bonus)</option>
+          <option value="Midfielder">🎯 Midfielder (Balanced & Recovery)</option>
+          <option value="Defender">🛡️ Defender (Tough & Defensive)</option>
+          <option value="Goalkeeper">🧤 Goalkeeper (Saves & Calm)</option>
+        </select>
+      </div>
+      <div>
+        <label for="avatar-seed"><b>Avatar Style / Seed:</b></label>
+        <input type="text" id="avatar-seed" value="prospect7" placeholder="Type anything to change face">
+      </div>
+      <div>
+        <label for="kit-color"><b>Kit Color:</b></label>
+        <select id="kit-color">
+          <option value="b6e3f4">Sky Blue</option>
+          <option value="ffdfbf">Gold</option>
+          <option value="d1d4f9">Royal Blue</option>
+          <option value="c0aede">Purple</option>
+          <option value="ffd5dc">Crimson</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="avatar-preview">
+      <img id="preview-img" src="https://api.dicebear.com/9.x/adventurer/svg?seed=prospect7&backgroundColor=b6e3f4" alt="Avatar">
+      <div>
+        <b>Your Avatar Preview</b><br>
+        <span style="font-size:0.78rem;color:#8b949e;">Change seed or kit color above to update face & background</span>
+      </div>
+    </div>
+
+    <button id="start-btn" onclick="startGame()">Start Career (Age 16)</button>
   </div>
 
-  <div id="coach"></div>
-  <div id="stats"></div>
-  <div id="log"></div>
-  <div id="buttons"></div>
+  <div id="app" style="display:none;">
+    <div class="top-panel">
+      <div class="age-header">
+        <div class="age-left">
+          <img id="hdr-avatar" class="header-avatar" src="" alt="Avatar">
+          <span id="hdr-age-week">Age 16 · Week 1</span>
+        </div>
+        <span id="hdr-club" class="club-tag">Club: Local Youth · School</span>
+      </div>
+      <div class="progress-bg"><div id="age-prog" class="progress-fill" style="width:0%;"></div></div>
+      <div id="week-dots" class="week-dots"></div>
+    </div>
+
+    <div id="age18-modal" style="display:none;">
+      <h3>🎓 Age 18 — College & Career Path</h3>
+      <p>You've finished high school! Choose your path into college and your career:</p>
+      <div class="action-grid">
+        <button class="action-btn" onclick="choose18('football')">
+          <span class="btn-title">⚽ Football Only</span>
+          <span class="btn-desc">Drop college. Full-time football (+Skill)</span>
+        </button>
+        <button class="action-btn" onclick="choose18('athlete')">
+          <span class="btn-title">⚖️ College + Football</span>
+          <span class="btn-desc">Student-Athlete: Both degree & football</span>
+        </button>
+        <button class="action-btn" onclick="choose18('college_engineering')">
+          <span class="btn-title">🎓 College: Engineering</span>
+          <span class="btn-desc">Degree + semi-pro football (High pay at 21)</span>
+        </button>
+        <button class="action-btn" onclick="choose18('college_medicine')">
+          <span class="btn-title">🎓 College: Medicine</span>
+          <span class="btn-desc">Degree + semi-pro football (Top pay at 21)</span>
+        </button>
+        <button class="action-btn" onclick="choose18('college_business')">
+          <span class="btn-title">🎓 College: Business</span>
+          <span class="btn-desc">Degree + semi-pro football (Finance pay at 21)</span>
+        </button>
+        <button class="action-btn" onclick="choose18('college_only')">
+          <span class="btn-title">💼 College Only (Career Focus)</span>
+          <span class="btn-desc">Step back from pro football for degree career</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="tabs">
+      <button class="tab-btn active" id="tab-home" onclick="switchTab('home')">🏠 Home</button>
+      <button class="tab-btn" id="tab-rest" onclick="switchTab('rest')">🛌 Rest</button>
+      <button class="tab-btn" id="tab-work" onclick="switchTab('work')">💼 Work/Edu</button>
+      <button class="tab-btn" id="tab-invest" onclick="switchTab('invest')">📈 Invest</button>
+      <button class="tab-btn" id="tab-family" onclick="switchTab('family')">❤️ Family</button>
+    </div>
+
+    <div id="content-box"></div>
+
+    <button class="next-week-btn" onclick="advanceWeek()">+ 1 WEEK ▶</button>
+  </div>
+
+  <script>
+    function updatePreview() {
+      const seed = document.getElementById("avatar-seed").value.trim() || "prospect7";
+      const bg = document.getElementById("kit-color").value;
+      document.getElementById("preview-img").src =
+        `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(seed)}&backgroundColor=${bg}`;
+    }
+    document.getElementById("avatar-seed").addEventListener("input", updatePreview);
+    document.getElementById("kit-color").addEventListener("change", updatePreview);
+
+    function startGame() {
+      const name = document.getElementById("player-name").value.trim() || "Rookie";
+      const pos = document.getElementById("player-position").value;
+      const seed = document.getElementById("avatar-seed").value.trim() || "prospect7";
+      const bg = document.getElementById("kit-color").value;
+      document.getElementById("setup").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      window.pyStart(name, pos, seed, bg);
+    }
+    function switchTab(tab) { window.pySwitchTab(tab); }
+    function advanceWeek() { window.pyAdvanceWeek(); }
+    function choose18(choice) { window.pyChoose18(choice); }
+  </script>
 
   <script type="py">
 import random
-from pyscript import document
+from pyscript import document, window
+from pyodide.ffi import create_proxy
 
-TARGET_TALENT = 35
-TARGET_GRADES = 50
-TOTAL_WEEKS = 5
-DAYS_PER_WEEK = 5
+player_name = "Rookie"
+player_position = "Striker"
+avatar_url = "https://api.dicebear.com/9.x/adventurer/svg?seed=prospect7&backgroundColor=b6e3f4"
+
+age = 16
+season = 1
+week = 1
+retired = False
+active_tab = "home"
+injury_weeks = 0
+pending_date_partner = None
+
+education_status = "School"
+career_path = "Undecided"
+college_graduated = False
+age18_decided = False
+age18_prompt_shown = False
+season_goals = 0
+season_apps = 0
+
+caps = {"train": 0, "gym": 0, "study": 0, "work": 0, "rest": 0, "family": 0}
+CAPS_MAX = {"train": 3, "gym": 2, "study": 2, "work": 1, "rest": 2, "family": 2}
 
 stats = {
-    "energy": 100,
-    "talent": 10,
-    "grades": 50,
-    "money": 20,
+    "fitness": 85,
+    "skill": 12,
+    "reputation": 2,
+    "family": 60,
     "stress": 10,
+    "grades": 55,
+    "money": 100,
+    "morale": 70,
 }
 
-day = 1
-total_days = TOTAL_WEEKS * DAYS_PER_WEEK
-finished = False
+assets = {
+    "house_tier": 0, "house_val": 0,
+    "car_tier": 0, "car_val": 0,
+    "rental": False,
+    "startup": False, "startup_val": 0,
+    "index": 0,
+}
+
+family = {"partner": False, "partner_name": "", "married": False, "kids": []}
+
+career = {
+    "tier": 1,
+    "club": "Local Youth",
+    "wage": 25,
+    "goals": 0,
+    "apps": 0,
+    "league_name": "Youth League",
+}
+
+league_table = [
+    {"name": "Local Youth", "pts": 0},
+    {"name": "City Juniors", "pts": 0},
+    {"name": "United Academy", "pts": 0},
+    {"name": "Rovers U18", "pts": 0},
+    {"name": "Athletic Kids", "pts": 0},
+]
+
+weekly_log = []
+
+def log_msg(msg, cls=""):
+    weekly_log.append((msg, cls))
+    if len(weekly_log) > 35:
+        weekly_log.pop(0)
 
 def clamp():
-    stats["energy"] = max(0, min(100, stats["energy"]))
-    stats["talent"] = max(0, min(100, stats["talent"]))
-    stats["grades"] = max(0, min(100, stats["grades"]))
-    stats["money"] = max(0, stats["money"])
+    stats["fitness"] = max(0, min(100, stats["fitness"]))
+    stats["skill"] = max(0, min(100, stats["skill"]))
+    stats["reputation"] = max(0, min(100, stats["reputation"]))
+    stats["family"] = max(0, min(100, stats["family"]))
     stats["stress"] = max(0, min(100, stats["stress"]))
+    stats["grades"] = max(0, min(100, stats["grades"]))
+    stats["morale"] = max(0, min(100, stats["morale"]))
+    stats["money"] = max(-2000, stats["money"])
 
-def current_week():
-    return ((day - 1) // DAYS_PER_WEEK) + 1
+def net_worth():
+    return (
+        stats["money"]
+        + assets["house_val"]
+        + assets["car_val"]
+        + assets["index"]
+        + assets["startup_val"]
+        + (22000 if assets["rental"] else 0)
+    )
 
-def render_header():
-    w = current_week()
-    d_in_week = ((day - 1) % DAYS_PER_WEEK) + 1
-    document.getElementById("day-text").innerText = f"Week {w} of {TOTAL_WEEKS} · Day {d_in_week}/5"
-    done = day - 1
-    dots = "● " * done + "○ " * (total_days - done)
-    document.getElementById("day-dots").innerText = dots.strip()
+def weekly_expenses():
+    base = 25
+    if age >= 18: base += 30
+    base += assets["house_tier"] * 40
+    base += assets["car_tier"] * 25
+    if family["married"]: base += 40
+    base += len(family["kids"]) * 30
+    return base
 
-def render_coach():
-    el = document.getElementById("coach")
-    if finished:
-        el.innerText = "Season over. The gaffer is reviewing your tape."
-        return
+def render_top_bar():
+    document.getElementById("hdr-age-week").innerText = f"Age {age} · Week {week}"
+    document.getElementById("hdr-club").innerText = f"Club: {career['club']} · {education_status}"
+    document.getElementById("hdr-avatar").src = avatar_url
+    pct = (week - 1) / 52 * 100
+    document.getElementById("age-prog").style.width = f"{pct}%"
+    block = (week - 1) // 4
+    dots = ""
+    for i in range(13):
+        dots += "● " if i < block else ("◉ " if i == block else "○ ")
+    document.getElementById("week-dots").innerText = dots.strip()
 
-    msgs = []
-    if stats["stress"] >= 70:
-        msgs.append("Coach: 'You're wound up tight. Take a breather before you snap.'")
-    if stats["energy"] < 30:
-        msgs.append("Coach: 'You look dead on your feet, son. Rest before you break.'")
-    if stats["talent"] < TARGET_TALENT - 15:
-        msgs.append("Coach: 'Trial is coming. Your touch needs serious work.'")
-    if stats["grades"] < TARGET_GRADES - 15:
-        msgs.append("Teacher: 'One more bad exam and you're benched at home.'")
-    if stats["money"] < 5:
-        msgs.append("Coach: 'Sort your wallet out — mow a lawn or something.'")
-    if not msgs:
-        msgs.append("Coach: 'Keep this up and you might actually make it.'")
-    el.innerText = msgs[0]
-
-def render_stats():
-    el = document.getElementById("stats")
-    stress_color = "#f85149" if stats["stress"] >= 70 else ("#d29922" if stats["stress"] >= 40 else "#39c5cf")
-    el.innerHTML = f"""
-      <div class="stat-box">
-        <div class="stat-label"><span>⚡ Energy</span><b>{stats['energy']}/100</b></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:{stats['energy']}%; background:#58a6ff;"></div></div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label"><span>⚽ Talent</span><b>{stats['talent']}/{TARGET_TALENT}+</b></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:{stats['talent']}%; background:#3fb950;"></div></div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label"><span>📚 Grades</span><b>{stats['grades']}/{TARGET_GRADES}+</b></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:{stats['grades']}%; background:#bc8cff;"></div></div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label"><span>💵 Money</span><b>${stats['money']}</b></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:{min(100, stats['money']*2)}%; background:#d29922;"></div></div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label"><span>🧠 Stress</span><b>{stats['stress']}/100</b></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:{stats['stress']}%; background:{stress_color};"></div></div>
-      </div>
-    """
-
-def clear_log():
-    document.getElementById("log").innerHTML = ""
-
-def log(msg, cls=""):
-    el = document.getElementById("log")
-    el.innerHTML += f'<div class="log-line {cls}">{msg}</div>'
-
-def clear_buttons():
-    document.getElementById("buttons").innerHTML = ""
-
-def make_button(title, desc, handler, disabled=False):
+def make_btn(title, desc, func, disabled=False):
     btn = document.createElement("button")
+    btn.className = "action-btn"
     btn.innerHTML = f'<span class="btn-title">{title}</span><span class="btn-desc">{desc}</span>'
-    btn.onclick = handler
     btn.disabled = disabled
-    document.getElementById("buttons").appendChild(btn)
+    btn.onclick = create_proxy(func)
+    return btn
 
-def trigger_random_event():
-    if random.random() > 0.40:
-        return
+def render_all():
+    render_top_bar()
+    for t in ["home", "rest", "work", "invest", "family"]:
+        document.getElementById(f"tab-{t}").className = "tab-btn" + (" active" if t == active_tab else "")
+    modal = document.getElementById("age18-modal")
+    modal.style.display = "block" if (age18_prompt_shown and not age18_decided) else "none"
 
-    events = [
-        ("Scout in the stands! They noticed your footwork.", "talent", 4, "stress", 5, "log-event"),
-        ("You found $10 on the street.", "money", 10, "stress", -5, "log-good"),
-        ("Caught a cold. Rough night.", "energy", -15, "stress", 10, "log-bad"),
-        ("Extra shift paid off.", "money", 8, "stress", 8, "log-event"),
-        ("Late night gaming session.", "energy", -10, "stress", -10, "log-bad"),
-        ("A mate shouted you lunch.", "energy", 10, "stress", -8, "log-good"),
-        ("A good night's sleep.", "energy", 15, "stress", -10, "log-good"),
-    ]
+    box = document.getElementById("content-box")
+    box.innerHTML = ""
 
-    msg, s1, v1, s2, v2, cls = random.choice(events)
-    stats[s1] += v1
-    if v2 != 0:
-        stats[s2] += v2
-    clamp()
-    log(f"[EVENT] {msg}", cls)
+    if active_tab == "home":
+        render_home(box)
+    elif active_tab == "rest":
+        render_rest(box)
+    elif active_tab == "work":
+        render_work(box)
+    elif active_tab == "invest":
+        render_invest(box)
+    elif active_tab == "family":
+        render_family(box)
 
-def after_action(message, log_cls=""):
-    global day
-    clear_log()
-    log(message, log_cls)
-    clamp()
-    trigger_random_event()
+    render_log(box)
 
-    if stats["energy"] <= 0:
-        log("😵 You collapse from exhaustion. Next day is forced rest.", "log-bad")
-        stats["energy"] = 30
-    if stats["stress"] >= 100:
-        log("🔥 BURNOUT! You snap under pressure and take a forced rest day.", "log-bad")
-        stats["stress"] = 40
-        stats["energy"] = max(20, stats["energy"])
-
-    day += 1
-    if day > total_days:
-        end_game()
-        return
-
-    render_header()
-    render_coach()
-    render_stats()
-    clear_buttons()
-    build_buttons()
-
-def do_study(event=None):
-    stats["grades"] += 8
-    stats["energy"] -= 10
-    stats["money"] -= 3
-    stats["stress"] += 8
-    after_action("📚 You hit the books. Grades up, stress up, coffee money gone.")
-
-def do_train(event=None):
-    stats["talent"] += 5
-    stats["energy"] -= 25
-    stats["money"] -= 5
-    stats["stress"] += 10
-    after_action("⚽ You grind on the pitch. Talent up, stress up, knackered.")
-
-def do_rest(event=None):
-    recovered = 20 if stats["stress"] >= 60 else 30
-    stats["energy"] += recovered
-    stats["stress"] -= 25
-    stats["money"] -= 2
-    after_action(f"🛌 You rest up. (+{recovered} energy, -25 stress). Snacks weren't free.")
-
-def do_socialize(event=None):
-    stats["grades"] -= 4
-    stats["energy"] -= 10
-    stats["money"] -= 10
-    stats["stress"] -= 20
-    after_action("🎉 You hang out with mates. Stress down, grades and wallet suffer.")
-
-def do_work(event=None):
-    stats["money"] += 12
-    stats["energy"] -= 20
-    stats["stress"] += 10
-    after_action("🌿 You mow lawns and do odd jobs. +$12, but tiring and stressful.")
-
-def end_game():
-    global finished
-    finished = True
-    render_header()
-    render_coach()
-    render_stats()
-    clear_buttons()
-    log("=== ACADEMY TRIAL: FINAL VERDICT ===", "log-event")
-
-    passed = stats["talent"] >= TARGET_TALENT and stats["grades"] >= TARGET_GRADES
-    stress_penalty = stats["stress"] >= 70
-
-    if passed and stats["talent"] >= TARGET_TALENT + 10 and not stress_penalty:
-        grade = "S"
-        story = "🏆 SIGNED! The academy director personally shook your hand. You're the talk of the trial."
-        cls = "log-good"
-    elif passed and not stress_penalty:
-        grade = "A"
-        story = "✅ SIGNED! You earned your spot at the academy. Hard work paid off."
-        cls = "log-good"
-    elif passed and stress_penalty:
-        grade = "B"
-        story = "⚠️ SIGNED ON PROBATION. You made the cut, but the club is worried about your burnout."
-        cls = "log-event"
-    elif stats["talent"] >= TARGET_TALENT:
-        grade = "B-"
-        story = "📋 RESERVE LIST. Your football was good enough, but your grades held you back. Come back next year."
-        cls = "log-event"
-    elif stats["grades"] >= TARGET_GRADES:
-        grade = "C"
-        story = "📚 ACADEMIC PASS. The books are sorted, but you didn't show enough on the pitch."
-        cls = "log-event"
+def render_log(parent):
+    log_div = document.createElement("div")
+    log_div.id = "log-box"
+    html = ""
+    if injury_weeks > 0:
+        html += f'<div class="log-bad">🚑 Injured: out for {injury_weeks} more week(s). Visit Rest → Doctor.</div>'
+    if stats["stress"] >= 85:
+        html += f'<div class="log-bad">🧠 High stress! Visit Rest → Therapy or risk burnout.</div>'
+    if age >= 40 and not retired:
+        html += f'<div class="log-event">🎬 You can retire now (Age 40+) or play until 45.</div>'
+    if not weekly_log:
+        html += '<div class="log-muted">Take actions across tabs, then click "+ 1 WEEK" to simulate matches & decay.</div>'
     else:
-        grade = "F"
-        story = "❌ REJECTED. Neither the pitch nor the classroom went your way. Back to the drawing board."
-        cls = "log-bad"
+        for msg, cls in weekly_log[-10:]:
+            html += f'<div class="{cls}">{msg}</div>'
+    log_div.innerHTML = html
+    parent.appendChild(log_div)
 
-    log(f"FINAL GRADE: {grade}", "log-event")
-    log(story, cls)
-    log(f"Talent: {stats['talent']} (needed {TARGET_TALENT}) | Grades: {stats['grades']} (needed {TARGET_GRADES}) | Stress: {stats['stress']}", "log-muted")
-    make_button("Play Again", "Start a new 5-week trial", lambda e: document.location.reload())
+def render_home(box):
+    t = document.createElement("h2")
+    t.className = "section-title"
+    t.innerText = f"🏠 Home — {player_name} ({player_position})"
+    box.appendChild(t)
 
-def build_buttons():
-    can_study = stats["money"] >= 3 and stats["energy"] >= 10
-    can_train = stats["energy"] >= 25 and stats["money"] >= 5
-    can_rest = stats["money"] >= 2
-    can_social = stats["money"] >= 10 and stats["energy"] >= 10
-    can_work = stats["energy"] >= 20
+    banner = document.createElement("div")
+    banner.className = "info-banner"
+    banner.innerHTML = (
+        f"Plays for <b>{career['club']}</b> (Tier {career['tier']}) · "
+        f"Path: <b>{career_path}</b> · "
+        f"Wage: <b>${career['wage']}/wk</b> · "
+        f"Apps: {career['apps']} · Goals: {career['goals']} · "
+        f"Net Worth: <b>${net_worth()}</b>"
+    )
+    box.appendChild(banner)
 
-    make_button("Study", "+8 Grades · -10 Energy · -$3 · +8 Stress", do_study, not can_study)
-    make_button("Train", "+5 Talent · -25 Energy · -$5 · +10 Stress", do_train, not can_train)
-    make_button("Rest", "+30 Energy · -$2 · -25 Stress", do_rest, not can_rest)
-    make_button("Socialize", "-4 Grades · -10 Energy · -$10 · -20 Stress", do_socialize, not can_social)
-    make_button("Odd Jobs", "+$12 · -20 Energy · +10 Stress", do_work, not can_work)
+    grid = document.createElement("div")
+    grid.id = "stats"
+    sc = "#f85149" if stats["stress"] >= 70 else ("#d29922" if stats["stress"] >= 40 else "#39c5cf")
+    grid.innerHTML = f"""
+      <div class="stat-box"><div class="stat-label"><span>⚡ Fitness</span><b>{stats['fitness']}</b></div><div class="bar-bg"><div class="bar-fill" style="width:{stats['fitness']}%;background:#58a6ff;"></div></div></div>
+      <div class="stat-box"><div class="stat-label"><span>⚽ Skill</span><b>{stats['skill']}</b></div><div class="bar-bg"><div class="bar-fill" style="width:{stats['skill']}%;background:#3fb950;"></div></div></div>
+      <div class="stat-box"><div class="stat-label"><span>🏆 Reputation</span><b>{stats['reputation']}</b></div><div class="bar-bg"><div class="bar-fill" style="width:{stats['reputation']}%;background:#bc8cff;"></div></div></div>
+      <div class="stat-box"><div class="stat-label"><span>❤️ Family</span><b>{stats['family']}</b></div><div class="bar-bg"><div class="bar-fill" style="width:{stats['family']}%;background:#f778ba;"></div></div></div>
+      <div class="stat-box"><div class="stat-label"><span>🧠 Stress</span><b>{stats['stress']}</b></div><div class="bar-bg"><div class="bar-fill" style="width:{stats['stress']}%;background:{sc};"></div></div></div>
+      <div class="stat-box"><div class="stat-label"><span>😊 Morale</span><b>{stats['morale']}</b></div><div class="bar-bg"><div class="bar-fill" style="width:{stats['morale']}%;background:#3fb950;"></div></div></div>
+    """
+    box.appendChild(grid)
 
-# --- Start ---
-render_header()
-render_coach()
-render_stats()
-log("5 weeks until the Academy Trial. Reach Talent 35+ and keep Grades 50+.", "log-muted")
-build_buttons()
+    cap_info = document.createElement("div")
+    cap_info.className = "sub-desc"
+    cap_info.innerText = (
+        f"Weekly caps — Training: {caps['train']}/{CAPS_MAX['train']} · "
+        f"Gym: {caps['gym']}/{CAPS_MAX['gym']} · "
+        f"School/College: {caps['study']}/{CAPS_MAX['study']} · "
+        f"Work: {caps['work']}/{CAPS_MAX['work']}"
+    )
+    box.appendChild(cap_info)
+
+    ag = document.createElement("div")
+    ag.className = "action-grid"
+    ag.appendChild(make_btn("⚽ Skill Drills", "Skill +4 · Fitness -8 · Stress +5", act_skill_drills, injury_weeks > 0 or caps["train"] >= CAPS_MAX["train"]))
+    ag.appendChild(make_btn("🏃 Tactical Jog", "Skill +2 · Fitness -4 · Stress +2", act_tactical_jog, injury_weeks > 0 or caps["train"] >= CAPS_MAX["train"]))
+    ag.appendChild(make_btn("🏋️ Gym Session ($10)", "Fitness +8 · Skill +1 · Stress +3", act_gym, injury_weeks > 0 or stats["money"] < 10))
+    ag.appendChild(make_btn("🎓 Study / College", "Grades +6 · Stress +4", act_study, education_status == "Football" or caps["study"] >= CAPS_MAX["study"]))
+    box.appendChild(ag)
+
+    if career["tier"] >= 3 and league_table:
+        tbl_title = document.createElement("h3")
+        tbl_title.style.cssText = "margin:12px 0 4px 0; font-size:0.9rem; color:#58a6ff;"
+        tbl_title.innerText = f"🏆 {career['league_name']} Standings"
+        box.appendChild(tbl_title)
+        table = document.createElement("table")
+        table.innerHTML = "<tr><th>#</th><th>Club</th><th>Pts</th></tr>"
+        for idx, row in enumerate(sorted(league_table, key=lambda x: -x["pts"]), 1):
+            tr = document.createElement("tr")
+            nm = row["name"] + (" (You)" if row["name"] == career["club"] else "")
+            tr.innerHTML = f"<td>{idx}</td><td>{nm}</td><td>{row['pts']}</td>"
+            table.appendChild(tr)
+        box.appendChild(table)
+
+def render_rest(box):
+    t = document.createElement("h2")
+    t.className = "section-title"
+    t.innerText = "🛌 Rest & Health"
+    box.appendChild(t)
+
+    d = document.createElement("div")
+    d.className = "sub-desc"
+    d.innerText = f"Rest cap: {caps['rest']}/{CAPS_MAX['rest']} · Recover fitness & lower stress."
+    box.appendChild(d)
+
+    ag = document.createElement("div")
+    ag.className = "action-grid"
+    ag.appendChild(make_btn("🛌 Full Rest", "Fitness +14 · Stress -12 · Free", act_rest_free, caps["rest"] >= CAPS_MAX["rest"]))
+    ag.appendChild(make_btn("💆 Massage ($60)", "Stress -20 · Fitness +5", act_massage, stats["money"] < 60))
+    ag.appendChild(make_btn("🏥 See Doctor ($150)", "Heals 2 injury wks · Fitness +10", act_doctor, stats["money"] < 150))
+    ag.appendChild(make_btn("🧊 Physio / Ice Bath ($80)", "Fitness +12 · Stress -8", act_physio, stats["money"] < 80))
+    ag.appendChild(make_btn("🧠 Therapy Session ($100)", "Stress -30 · Morale +10", act_therapy, stats["money"] < 100))
+    ag.appendChild(make_btn("🥗 Nutrition Plan ($40)", "Fitness +6 · Stress -4", act_nutrition, stats["money"] < 40))
+    box.appendChild(ag)
+
+def render_work(box):
+    t = document.createElement("h2")
+    t.className = "section-title"
+    t.innerText = "💼 Work & Education"
+    box.appendChild(t)
+
+    grid = document.createElement("div")
+    grid.id = "stats"
+    grid.innerHTML = f"""
+      <div class="stat-box"><div class="stat-label"><span>💰 Money (Cash)</span><b>${stats['money']}</b></div><div class="bar-bg"><div class="bar-fill" style="width:{min(100, max(0, stats['money']/50))}%;background:#d29922;"></div></div></div>
+      <div class="stat-box"><div class="stat-label"><span>📚 Grades</span><b>{stats['grades']}/100</b></div><div class="bar-bg"><div class="bar-fill" style="width:{stats['grades']}%;background:#e3b341;"></div></div></div>
+      <div class="stat-box"><div class="stat-label"><span>💼 Weekly Expenses</span><b>${weekly_expenses()}/wk</b></div><div class="bar-bg"><div class="bar-fill" style="width:60%;background:#f85149;"></div></div></div>
+    """
+    box.appendChild(grid)
+
+    status = document.createElement("div")
+    status.className = "info-banner"
+    grad_txt = "Graduated" if college_graduated else "Not Graduated"
+    status.innerText = f"Education: {education_status} · Path: {career_path} · College: {grad_txt} · Work cap: {caps['work']}/{CAPS_MAX['work']} · Study cap: {caps['study']}/{CAPS_MAX['study']}"
+    box.appendChild(status)
+
+    ag = document.createElement("div")
+    ag.className = "action-grid"
+
+    if education_status in ("School", "College", "Both"):
+        ag.appendChild(make_btn("📚 Study / Attend Class", "Grades +7 · Stress +4", act_study, caps["study"] >= CAPS_MAX["study"]))
+    if age >= 18 and education_status in ("College", "Both"):
+        ag.appendChild(make_btn("🎓 College Semester ($120)", "Grades +10 · Stress +6", act_college, stats["money"] < 120))
+
+    work_full = caps["work"] >= CAPS_MAX["work"]
+    ag.appendChild(make_btn("🌿 Mow Lawns / Odd Job", "+$25 · Fitness -8 · Stress +3", act_job_mow, work_full))
+    if age >= 17:
+        ag.appendChild(make_btn("📦 Delivery Shift", "+$45 · Fitness -12 · Stress +5", act_job_delivery, work_full))
+    if age >= 19 or stats["skill"] >= 30:
+        ag.appendChild(make_btn("⚽ Coach Kids", "+$60 · Stress +4 · Skill +1", act_job_coach, work_full))
+    if stats["reputation"] >= 35:
+        ag.appendChild(make_btn("🎙️ Local Media / Pundit", "+$180 · Reputation +1 · Stress +5", act_job_media, work_full))
+
+    if age >= 21 and college_graduated and stats["grades"] >= 60:
+        if "Engineering" in career_path:
+            ag.appendChild(make_btn("🏗️ Engineer Job ($350/wk)", "+$350 · Stress +6", act_job_engineer, work_full))
+        elif "Medicine" in career_path:
+            ag.appendChild(make_btn("🩺 Doctor Job ($500/wk)", "+$500 · Stress +8", act_job_doctor_career, work_full))
+        elif "Business" in career_path:
+            ag.appendChild(make_btn("💼 Finance Job ($400/wk)", "+$400 · Stress +6", act_job_business, work_full))
+
+    box.appendChild(ag)
+
+def render_invest(box):
+    t = document.createElement("h2")
+    t.className = "section-title"
+    t.innerText = "📈 Investments & Assets"
+    box.appendChild(t)
+
+    d = document.createElement("div")
+    d.className = "sub-desc"
+    d.innerText = "Transfers happen at the end of each season (Week 52) when you meet age & performance requirements."
+    box.appendChild(d)
+
+    # Show season transfer status (read-only info)
+    age_req = {2: 18, 3: 20, 4: 22}
+    rep_req = {2: 15, 3: 35, 4: 60}
+    next_t = career["tier"] + 1
+    if career["tier"] < 4 and not retired:
+        need_age = age_req.get(next_t, 99)
+        need_rep = rep_req.get(next_t, 999)
+        if age >= need_age and stats["reputation"] >= need_rep:
+            b = document.createElement("div")
+            b.className = "info-banner"
+            b.innerText = f"✅ Eligible for Tier {next_t} promotion at the end of this season (Week 52)!"
+            box.appendChild(b)
+        else:
+            b = document.createElement("div")
+            b.className = "warn-banner"
+            b.innerText = f"Tier {next_t} requires Age {need_age}+ and Reputation {need_rep}+ (You: Age {age}, Rep {stats['reputation']}). Evaluated at Week 52."
+            box.appendChild(b)
+
+    ag = document.createElement("div")
+    ag.className = "action-grid"
+
+    house_costs = {1: 8000, 2: 20000, 3: 50000, 4: 120000}
+    house_vals = {1: 7500, 2: 19000, 3: 48000, 4: 115000}
+    house_names = {1: "Small Flat", 2: "Family House", 3: "Modern Villa", 4: "Mansion"}
+    next_h = assets["house_tier"] + 1
+    if next_h <= 4:
+        ag.appendChild(make_btn(
+            f"🏠 Buy {house_names[next_h]}",
+            f"Cost ${house_costs[next_h]} · Val ${house_vals[next_h]}",
+            act_upgrade_house,
+            stats["money"] < house_costs[next_h]
+        ))
+
+    car_costs = {1: 2500, 2: 6000, 3: 18000, 4: 60000}
+    car_vals = {1: 2300, 2: 5500, 3: 16500, 4: 56000}
+    car_names = {1: "Used Hatchback", 2: "Reliable Sedan", 3: "Sport Coupe", 4: "Supercar"}
+    next_c = assets["car_tier"] + 1
+    if next_c <= 4:
+        ag.appendChild(make_btn(
+            f"🚗 Buy {car_names[next_c]}",
+            f"Cost ${car_costs[next_c]} · Val ${car_vals[next_c]}",
+            act_buy_car,
+            stats["money"] < car_costs[next_c]
+        ))
+
+    ag.appendChild(make_btn("🏘️ Buy Rental ($12k)", "+$40/wk passive · +$22k net worth", act_buy_rental, assets["rental"] or stats["money"] < 12000))
+    ag.appendChild(make_btn("🚀 Invest Startup ($5k)", "Fluctuates · recovers long-term", act_buy_startup, assets["startup"] or stats["money"] < 5000))
+    ag.appendChild(make_btn("📈 Add $500 to Index", "Long-term growth · fluctuates", act_invest_index, stats["money"] < 500))
+
+    if age >= 40 and not retired:
+        ag.appendChild(make_btn("🎬 Retire Now", "End playing career on your terms", act_retire))
+
+    box.appendChild(ag)
+
+def render_family(box):
+    t = document.createElement("h2")
+    t.className = "section-title"
+    t.innerText = "❤️ Family & Life"
+    box.appendChild(t)
+
+    status = document.createElement("div")
+    status.className = "info-banner"
+    m_txt = "Married" if family["married"] else ("Dating" if family["partner"] else "Single")
+    p_txt = family["partner_name"] if family["partner"] else "None"
+    k_txt = f"{len(family['kids'])} kid(s)" if family["kids"] else "No kids"
+    status.innerText = f"Status: {m_txt} ({p_txt}) · {k_txt} · Family Bar: {stats['family']}/100 · Family actions: {caps['family']}/{CAPS_MAX['family']}"
+    box.appendChild(status)
+
+    ag = document.createElement("div")
+    ag.className = "action-grid"
+    fam_full = caps["family"] >= CAPS_MAX["family"]
+
+    if pending_date_partner:
+        ag.appendChild(make_btn(f"💘 Say YES to {pending_date_partner}", "Start dating", act_accept_date))
+        ag.appendChild(make_btn(f"🙅 Say NO to {pending_date_partner}", "Turn them down", act_decline_date))
+    else:
+        if not family["partner"] and age >= 17:
+            ag.appendChild(make_btn("🎉 Go to Party / Meet Someone", "Possible date · Reputation event", act_meet_someone, fam_full))
+        if family["partner"] and not family["married"] and age >= 21 and stats["family"] >= 65:
+            ag.appendChild(make_btn("💍 Propose Marriage", "Needs Family 65+ · -$150", act_propose, stats["money"] < 150 or fam_full))
+        if family["married"] and len(family["kids"]) < 3:
+            ag.appendChild(make_btn("👶 Have a Child", "Grow family · -$200", act_have_kid, stats["money"] < 200 or fam_full))
+
+    ag.appendChild(make_btn("🏡 Spend Time with Family", "Family +12 · Stress -10 · Morale +8", act_family_time, fam_full))
+    if family["partner"]:
+        ag.appendChild(make_btn("❤️ Date Night / Partner Time", "Family +10 · Stress -8", act_partner_time, fam_full))
+
+    box.appendChild(ag)
+
+    if family["kids"]:
+        kt = document.createElement("h3")
+        kt.style.cssText = "margin:12px 0 4px 0; font-size:0.9rem; color:#58a6ff;"
+        kt.innerText = "👨‍👩‍👧 Children"
+        box.appendChild(kt)
+        ul = document.createElement("div")
+        ul.className = "sub-desc"
+        lines = [f"• <b>{k['name']}</b> — Age {k['age']} · Path: {k['path']}" for k in family["kids"]]
+        ul.innerHTML = "<br>".join(lines)
+        box.appendChild(ul)
+
+# --- Actions ---
+def act_skill_drills(e=None):
+    if caps["train"] >= CAPS_MAX["train"]: return
+    caps["train"] += 1
+    stats["skill"] += 4; stats["fitness"] -= 8; stats["stress"] += 5
+    clamp(); log_msg("⚽ Skill drills done (+4 Skill).", "log-good"); render_all()
+
+def act_tactical_jog(e=None):
+    if caps["train"] >= CAPS_MAX["train"]: return
+    caps["train"] += 1
+    stats["skill"] += 2; stats["fitness"] -= 4; stats["stress"] += 2
+    clamp(); log_msg("🏃 Tactical jog (+2 Skill).", "log-good"); render_all()
+
+def act_gym(e=None):
+    if stats["money"] < 10: return
+    stats["money"] -= 10
+    if caps["gym"] >= CAPS_MAX["gym"]:
+        stats["fitness"] -= 10; stats["stress"] += 12
+        clamp(); log_msg("⚠️ Overtraining! (-10 Fitness, +12 Stress).", "log-bad"); render_all(); return
+    caps["gym"] += 1
+    stats["fitness"] += 8; stats["skill"] += 1; stats["stress"] += 3
+    clamp(); log_msg("🏋️ Gym session (-$10, +8 Fitness).", "log-good"); render_all()
+
+def act_study(e=None):
+    if caps["study"] >= CAPS_MAX["study"]: return
+    caps["study"] += 1
+    stats["grades"] += 7; stats["stress"] += 4
+    clamp(); log_msg("📚 Studied hard (+7 Grades).", "log-good"); render_all()
+
+def act_college(e=None):
+    if stats["money"] < 120: return
+    stats["money"] -= 120; stats["grades"] += 10; stats["stress"] += 6
+    clamp(); log_msg("🎓 College class (-$120, +10 Grades).", "log-good"); render_all()
+
+def act_rest_free(e=None):
+    if caps["rest"] >= CAPS_MAX["rest"]: return
+    caps["rest"] += 1
+    stats["fitness"] += 14; stats["stress"] -= 12
+    clamp(); log_msg("🛌 Rested (+14 Fitness, -12 Stress).", "log-good"); render_all()
+
+def act_massage(e=None):
+    if stats["money"] < 60: return
+    stats["money"] -= 60; stats["stress"] -= 20; stats["fitness"] += 5
+    clamp(); log_msg("💆 Massage (-$60, -20 Stress).", "log-good"); render_all()
+
+def act_doctor(e=None):
+    global injury_weeks
+    if stats["money"] < 150: return
+    stats["money"] -= 150; injury_weeks = max(0, injury_weeks - 2); stats["fitness"] += 10
+    clamp(); log_msg("🏥 Doctor visit (-$150, injuries reduced).", "log-good"); render_all()
+
+def act_physio(e=None):
+    if stats["money"] < 80: return
+    stats["money"] -= 80; stats["fitness"] += 12; stats["stress"] -= 8
+    clamp(); log_msg("🧊 Physio / Ice Bath (-$80, +12 Fitness).", "log-good"); render_all()
+
+def act_therapy(e=None):
+    if stats["money"] < 100: return
+    stats["money"] -= 100; stats["stress"] -= 30; stats["morale"] += 10
+    clamp(); log_msg("🧠 Therapy session (-$100, -30 Stress).", "log-good"); render_all()
+
+def act_nutrition(e=None):
+    if stats["money"] < 40: return
+    stats["money"] -= 40; stats["fitness"] += 6; stats["stress"] -= 4
+    clamp(); log_msg("🥗 Nutrition plan (-$40, +6 Fitness).", "log-good"); render_all()
+
+def act_job_mow(e=None):
+    if caps["work"] >= CAPS_MAX["work"]: return
+    caps["work"] += 1
+    stats["money"] += 25; stats["fitness"] -= 8; stats["stress"] += 3
+    clamp(); log_msg("🌿 Mowed lawns (+$25).", "log-money"); render_all()
+
+def act_job_delivery(e=None):
+    if caps["work"] >= CAPS_MAX["work"]: return
+    caps["work"] += 1
+    stats["money"] += 45; stats["fitness"] -= 12; stats["stress"] += 5
+    clamp(); log_msg("📦 Delivery shift (+$45).", "log-money"); render_all()
+
+def act_job_coach(e=None):
+    if caps["work"] >= CAPS_MAX["work"]: return
+    caps["work"] += 1
+    stats["money"] += 60; stats["stress"] += 4; stats["skill"] += 1
+    clamp(); log_msg("⚽ Coached kids (+$60, +1 Skill).", "log-money"); render_all()
+
+def act_job_media(e=None):
+    if caps["work"] >= CAPS_MAX["work"]: return
+    caps["work"] += 1
+    stats["money"] += 180; stats["reputation"] += 1; stats["stress"] += 5
+    clamp(); log_msg("🎙️ Local media work (+$180, +1 Rep).", "log-money"); render_all()
+
+def act_job_engineer(e=None):
+    if caps["work"] >= CAPS_MAX["work"]: return
+    caps["work"] += 1
+    stats["money"] += 350; stats["stress"] += 6
+    clamp(); log_msg("🏗️ Engineer week (+$350).", "log-money"); render_all()
+
+def act_job_doctor_career(e=None):
+    if caps["work"] >= CAPS_MAX["work"]: return
+    caps["work"] += 1
+    stats["money"] += 500; stats["stress"] += 8
+    clamp(); log_msg("🩺 Doctor week (+$500).", "log-money"); render_all()
+
+def act_job_business(e=None):
+    if caps["work"] >= CAPS_MAX["work"]: return
+    caps["work"] += 1
+    stats["money"] += 400; stats["stress"] += 6
+    clamp(); log_msg("💼 Finance week (+$400).", "log-money"); render_all()
+
+def act_upgrade_house(e=None):
+    costs = {1: 8000, 2: 20000, 3: 50000, 4: 120000}
+    vals = {1: 7500, 2: 19000, 3: 48000, 4: 115000}
+    nt = assets["house_tier"] + 1
+    if nt > 4 or stats["money"] < costs[nt]: return
+    stats["money"] -= costs[nt]
+    assets["house_tier"] = nt
+    assets["house_val"] = vals[nt]
+    clamp(); log_msg(f"🏠 Bought house tier {nt} (-${costs[nt]}).", "log-money"); render_all()
+
+def act_buy_car(e=None):
+    costs = {1: 2500, 2: 6000, 3: 18000, 4: 60000}
+    vals = {1: 2300, 2: 5500, 3: 16500, 4: 56000}
+    nt = assets["car_tier"] + 1
+    if nt > 4 or stats["money"] < costs[nt]: return
+    stats["money"] -= costs[nt]
+    assets["car_tier"] = nt
+    assets["car_val"] = vals[nt]
+    clamp(); log_msg(f"🚗 Bought car tier {nt} (-${costs[nt]}).", "log-money"); render_all()
+
+def act_buy_rental(e=None):
+    if assets["rental"] or stats["money"] < 12000: return
+    stats["money"] -= 12000; assets["rental"] = True
+    clamp(); log_msg("🏘️ Bought rental property (+$40/wk).", "log-money"); render_all()
+
+def act_buy_startup(e=None):
+    if assets["startup"] or stats["money"] < 5000: return
+    stats["money"] -= 5000; assets["startup"] = True; assets["startup_val"] = 5000
+    clamp(); log_msg("🚀 Invested $5,000 in a startup.", "log-money"); render_all()
+
+def act_invest_index(e=None):
+    if stats["money"] < 500: return
+    stats["money"] -= 500; assets["index"] += 500
+    clamp(); log_msg("📈 Added $500 to index fund.", "log-money"); render_all()
+
+def act_retire(e=None):
+    global retired
+    retired = True; career["wage"] = 0
+    log_msg("🎬 You retired from professional football.", "log-event")
+    render_all()
+
+def act_meet_someone(e=None):
+    global pending_date_partner
+    if caps["family"] >= CAPS_MAX["family"]: return
+    caps["family"] += 1
+    names = ["Amina", "Clara", "Zoe", "Maya", "Grace", "Lily", "Nadia", "Elena"]
+    pending_date_partner = random.choice(names)
+    if random.random() < 0.5:
+        stats["reputation"] += 3
+        log_msg(f"🎉 Party: helped someone in trouble! Met {pending_date_partner}. (+3 Rep)", "log-good")
+    else:
+        stats["reputation"] = max(0, stats["reputation"] - 2)
+        log_msg(f"🍻 Party photos leaked (-2 Rep), but met {pending_date_partner}.", "log-bad")
+    clamp(); render_all()
+
+def act_accept_date(e=None):
+    global pending_date_partner
+    family["partner"] = True
+    family["partner_name"] = pending_date_partner or "Partner"
+    stats["family"] += 10
+    log_msg(f"💘 You are now dating {family['partner_name']}.", "log-good")
+    pending_date_partner = None
+    clamp(); render_all()
+
+def act_decline_date(e=None):
+    global pending_date_partner
+    log_msg(f"🙅 You politely declined {pending_date_partner}.", "log-muted")
+    pending_date_partner = None
+    render_all()
+
+def act_propose(e=None):
+    if stats["money"] < 150 or age < 21 or stats["family"] < 65: return
+    stats["money"] -= 150; family["married"] = True; stats["family"] += 15
+    log_msg(f"💍 You married {family['partner_name']}!", "log-good")
+    clamp(); render_all()
+
+def act_have_kid(e=None):
+    if not family["married"] or len(family["kids"]) >= 3 or stats["money"] < 200: return
+    stats["money"] -= 200
+    kid_names = ["Kofi", "Leo", "Sam", "Nia", "Maya", "Max", "Zuri"]
+    family["kids"].append({"name": random.choice(kid_names), "age": 0, "path": "Baby"})
+    stats["family"] += 10; stats["stress"] += 6
+    log_msg("👶 A child is born!", "log-good")
+    clamp(); render_all()
+
+def act_family_time(e=None):
+    if caps["family"] >= CAPS_MAX["family"]: return
+    caps["family"] += 1
+    stats["family"] += 12; stats["stress"] -= 10; stats["morale"] += 8
+    clamp(); log_msg("🏡 Spent quality time with family (+12 Family).", "log-good"); render_all()
+
+def act_partner_time(e=None):
+    if caps["family"] >= CAPS_MAX["family"]: return
+    caps["family"] += 1
+    stats["family"] += 10; stats["stress"] -= 8
+    clamp(); log_msg("❤️ Date night with partner (+10 Family).", "log-good"); render_all()
+
+def simulate_match():
+    global season_goals, season_apps
+    if retired or injury_weeks > 0:
+        return
+    career["apps"] += 1
+    season_apps += 1
+    my_club = career["club"]
+    opps = ["City Juniors", "United Academy", "Rovers U18", "Athletic Kids", "Rangers FC", "Town Rovers"]
+    opp = random.choice(opps)
+    if opp == my_club: opp = "Town Rovers"
+
+    base_chance = min(0.85, 0.15 + stats["skill"] / 130.0)
+    if player_position == "Striker":
+        goal_chance = min(0.90, base_chance + 0.12); goal_mult = 1.5
+    elif player_position == "Midfielder":
+        goal_chance = min(0.80, base_chance + 0.04); goal_mult = 1.0
+    elif player_position == "Defender":
+        goal_chance = min(0.45, base_chance - 0.15); goal_mult = 0.8
+    else:
+        goal_chance = 0.05; goal_mult = 0.5
+
+    opp_goals = random.choice([0, 1, 1, 2])
+    if player_position == "Defender" and random.random() < 0.4:
+        opp_goals = max(0, opp_goals - 1)
+    elif player_position == "Goalkeeper" and random.random() < 0.45:
+        opp_goals = max(0, opp_goals - 1)
+
+    if random.random() < goal_chance:
+        goals = random.choice([1, 1, 2, 3])
+        if player_position == "Defender": goals = 1
+        if player_position == "Goalkeeper": goals = 0
+        career["goals"] += goals
+        season_goals += goals
+        rep_gain = max(1, int(goals * 2 * goal_mult))
+        stats["reputation"] += rep_gain
+        bonus = int(goals * max(20, career["wage"]) * goal_mult)
+        stats["money"] += bonus
+        my_goals = goals + random.randint(0, 1)
+        log_msg(f"⚽ {my_club} {my_goals}–{opp_goals} {opp} — You scored {goals}! (+${bonus}, +{rep_gain} Rep)", "log-good")
+    else:
+        if player_position == "Goalkeeper":
+            stats["reputation"] += 1
+            log_msg(f"🧤 {my_club} {random.randint(0,1)}–{opp_goals} {opp} — Solid goalkeeping.", "log-good")
+        else:
+            stats["reputation"] = max(0, stats["reputation"] - 1)
+            log_msg(f"😞 {my_club} 0–{opp_goals} {opp} — Tough match, no goals.", "log-bad")
+
+    stats["fitness"] -= 8 if player_position != "Goalkeeper" else 5
+    if career["tier"] >= 3 and league_table:
+        for row in league_table:
+            if row["name"] == career["club"]:
+                row["pts"] += random.choice([0, 1, 3])
+            else:
+                row["pts"] += random.choice([0, 1, 3])
+
+def end_of_season_eval():
+    global career, league_table, season_goals, season_apps, college_graduated
+    log_msg("=== END OF SEASON EVALUATION (WEEK 52) ===", "log-event")
+
+    # Graduation check at age 21
+    if age == 21 and education_status in ("College", "Both") and stats["grades"] >= 55:
+        college_graduated = True
+        log_msg("🎓 Graduated from college!", "log-good")
+
+    # Age-gated club promotions
+    age_req = {2: 18, 3: 20, 4: 22}
+    rep_req = {2: 15, 3: 35, 4: 60}
+    goals_req = {2: 4, 3: 10, 4: 18}
+
+    next_t = career["tier"] + 1
+    if career["tier"] < 4 and not retired:
+        if age >= age_req.get(next_t, 99) and stats["reputation"] >= rep_req.get(next_t, 999) and season_goals >= goals_req.get(next_t, 999):
+            career["tier"] = next_t
+            names = {2: "Youth Academy", 3: "Pro First Team", 4: "Elite Big Club"}
+            wages = {2: 60, 3: 400, 4: 2500}
+            career["club"] = names[next_t]
+            career["wage"] = wages[next_t]
+            career["league_name"] = {3: "Pro Division", 4: "Elite Champions League"}.get(next_t, "Youth League")
+            log_msg(f"✍️ SEASON PROMOTION! Signed for {career['club']} at ${career['wage']}/wk!", "log-good")
+            if next_t == 3:
+                league_table = [
+                    {"name": career["club"], "pts": 0},
+                    {"name": "Rangers FC", "pts": 0},
+                    {"name": "Town Rovers", "pts": 0},
+                    {"name": "City Juniors", "pts": 0},
+                    {"name": "United Academy", "pts": 0},
+                ]
+        else:
+            log_msg(f"📋 Stayed at {career['club']}. Next tier needs Age {age_req[next_t]}+, Rep {rep_req[next_t]}+, Season Goals {goals_req[next_t]}+.", "log-muted")
+
+    season_goals = 0
+    season_apps = 0
+    if league_table:
+        for row in league_table:
+            row["pts"] = 0
+
+def advance_week_func(e=None):
+    global week, season, age, injury_weeks, retired, age18_prompt_shown
+
+    for k in caps:
+        caps[k] = 0
+
+    if not retired and injury_weeks == 0:
+        stats["money"] += career["wage"]
+    if assets["rental"]:
+        stats["money"] += 40
+    if assets["startup"]:
+        delta = random.randint(-400, 600)
+        assets["startup_val"] = max(1500, assets["startup_val"] + delta)
+    if assets["index"] > 0:
+        delta = int(assets["index"] * random.uniform(-0.04, 0.06))
+        assets["index"] = max(0, assets["index"] + delta)
+
+    if assets["house_val"] > 0:
+        assets["house_val"] = int(assets["house_val"] * 0.997)
+    if assets["car_val"] > 0:
+        assets["car_val"] = int(assets["car_val"] * 0.992)
+
+    stats["money"] -= weekly_expenses()
+
+    off_season = week >= 49
+    if not off_season:
+        if career["tier"] <= 2:
+            simulate_match()
+            simulate_match()
+        else:
+            simulate_match()
+    else:
+        log_msg("☀️ Off-season week — no fixtures.", "log-muted")
+
+    stats["fitness"] -= random.randint(4, 7)
+    stats["stress"] += random.randint(2, 5)
+    stats["skill"] = max(0, stats["skill"] - 1)
+    if education_status in ("School", "College", "Both") and caps["study"] == 0:
+        stats["grades"] = max(0, stats["grades"] - 3)
+    if family["partner"] and caps["family"] == 0:
+        stats["family"] = max(0, stats["family"] - 5)
+
+    if injury_weeks > 0:
+        injury_weeks -= 1
+    elif not retired and stats["fitness"] < 35 and random.random() < 0.25:
+        injury_weeks = random.randint(1, 3)
+        log_msg(f"🚑 Injury in training! Out {injury_weeks} week(s).", "log-bad")
+
+    if stats["stress"] >= 100:
+        stats["stress"] = 40; stats["fitness"] = max(20, stats["fitness"] - 15)
+        log_msg("🔥 Burnout! Forced rest.", "log-bad")
+
+    week += 1
+    if week > 52:
+        end_of_season_eval()
+        week = 1; season += 1; age += 1
+        if age >= 30:
+            stats["fitness"] = max(0, stats["fitness"] - 5)
+        if family["kids"]:
+            for k in family["kids"]:
+                k["age"] += 1
+                if k["age"] == 18:
+                    k["path"] = random.choice(["Footballer", "Doctor", "Engineer", "Artist", "Business"])
+        if age == 18 and not age18_decided:
+            age18_prompt_shown = True
+        if age >= 45 and not retired:
+            retired = True; career["wage"] = 0
+            log_msg("🎬 Forced retirement at Age 45.", "log-event")
+
+    clamp()
+    render_all()
+
+def choose18_func(choice):
+    global age18_decided, age18_prompt_shown, education_status, career_path, CAPS_MAX
+    age18_decided = True
+    age18_prompt_shown = False
+    if choice == "football":
+        education_status = "Football"
+        career_path = "Football Only"
+        stats["skill"] += 6
+        CAPS_MAX["work"] = 2
+        log_msg("⚽ Age 18: You chose Football Only. Full-time football ahead.", "log-event")
+    elif choice == "athlete":
+        education_status = "Both"
+        career_path = "College + Football"
+        stats["skill"] += 3; stats["grades"] += 5; stats["stress"] += 10
+        CAPS_MAX["work"] = 1
+        log_msg("⚖️ Age 18: You chose College + Football (Student-Athlete).", "log-event")
+    elif choice == "college_engineering":
+        education_status = "College"
+        career_path = "College: Engineering"
+        stats["grades"] += 8
+        CAPS_MAX["work"] = 1
+        log_msg("🎓 Age 18: You entered College for Engineering.", "log-event")
+    elif choice == "college_medicine":
+        education_status = "College"
+        career_path = "College: Medicine"
+        stats["grades"] += 8
+        CAPS_MAX["work"] = 1
+        log_msg("🎓 Age 18: You entered College for Medicine.", "log-event")
+    elif choice == "college_business":
+        education_status = "College"
+        career_path = "College: Business"
+        stats["grades"] += 8
+        CAPS_MAX["work"] = 1
+        log_msg("🎓 Age 18: You entered College for Business.", "log-event")
+    else:
+        education_status = "College"
+        career_path = "College Only"
+        stats["grades"] += 10
+        CAPS_MAX["work"] = 2
+        log_msg("💼 Age 18: You chose College Only (Career Focus).", "log-event")
+    clamp()
+    render_all()
+
+def switch_tab_func(tab):
+    global active_tab
+    active_tab = tab
+    render_all()
+
+def start_func(name=None, pos=None, seed=None, bg=None):
+    global player_name, player_position, avatar_url
+    if name: player_name = str(name)
+    if pos: player_position = str(pos)
+    s = str(seed) if seed else "prospect7"
+    b = str(bg) if bg else "b6e3f4"
+    avatar_url = f"https://api.dicebear.com/9.x/adventurer/svg?seed={s}&backgroundColor={b}"
+    render_all()
+    log_msg(f"Welcome {player_name} ({player_position}). Age 16, Week 1. Press +1 WEEK to advance.", "log-muted")
+    render_all()
+
+window.pyStart = create_proxy(start_func)
+window.pySwitchTab = create_proxy(switch_tab_func)
+window.pyAdvanceWeek = create_proxy(advance_week_func)
+window.pyChoose18 = create_proxy(choose18_func)
   </script>
 </body>
 </html>
