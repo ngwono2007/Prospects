@@ -6,21 +6,122 @@
   <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
   <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
   <style>
-    body { font-family: monospace; background: #111; color: #eee; padding: 2rem; max-width: 700px; margin: auto; }
-    #stats { background: #1e1e1e; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; line-height: 1.8; }
-    #log { white-space: pre-wrap; line-height: 1.5; margin-bottom: 1rem; min-height: 120px; }
-    #buttons { display: flex; gap: 8px; flex-wrap: wrap; }
-    button {
-      background: #2a2a2a; color: #eee; border: 1px solid #444;
-      padding: 10px 14px; font-family: monospace; font-size: 14px;
-      cursor: pointer; border-radius: 4px;
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, monospace;
+      background: #0f1115;
+      color: #e6edf3;
+      padding: 2rem 1rem;
+      max-width: 720px;
+      margin: auto;
     }
-    button:hover { background: #3a3a3a; }
-    .event { color: #ffd166; margin: 6px 0; }
+    h1 { font-size: 1.4rem; letter-spacing: 1px; margin: 0 0 0.2rem 0; }
+    .subtitle { color: #8b949e; font-size: 0.85rem; margin-bottom: 1.5rem; }
+
+    .day-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: #8b949e;
+    }
+    .dots { letter-spacing: 4px; color: #58a6ff; }
+
+    #stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+    .stat-box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin-bottom: 6px;
+    }
+    .stat-label b { color: #e6edf3; }
+    .bar-bg {
+      background: #21262d;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.25s ease;
+    }
+
+    #log {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 1rem;
+      min-height: 110px;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+    .log-line { margin: 4px 0; }
+    .log-good { color: #3fb950; }
+    .log-bad { color: #f85149; }
+    .log-event { color: #d29922; font-weight: bold; }
+    .log-muted { color: #8b949e; font-style: italic; }
+
+    #buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    button:hover:not(:disabled) {
+      background: #30363d;
+      border-color: #58a6ff;
+      transform: translateY(-1px);
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-title { font-weight: bold; font-size: 0.95rem; display: block; }
+    .btn-desc { font-size: 0.78rem; color: #8b949e; margin-top: 2px; display: block; }
+
+    .verdict-box {
+      background: #161b22;
+      border: 2px solid #58a6ff;
+      border-radius: 8px;
+      padding: 1.2rem;
+      margin-top: 1rem;
+    }
   </style>
 </head>
 <body>
-  <h2>PROSPECTS v0.2</h2>
+  <h1>PROSPECTS</h1>
+  <div class="subtitle">v0.2 — A week in the life of a young footballer</div>
+
+  <div class="day-bar">
+    <span id="day-text">Day 1 of 7</span>
+    <span id="day-dots" class="dots"></span>
+  </div>
+
   <div id="stats"></div>
   <div id="log"></div>
   <div id="buttons"></div>
@@ -38,7 +139,6 @@ stats = {
 
 DAYS_TOTAL = 7
 current_day = 1
-game_over = False
 
 def clamp():
     stats["energy"] = max(0, min(100, stats["energy"]))
@@ -46,78 +146,76 @@ def clamp():
     stats["grades"] = max(0, min(100, stats["grades"]))
     stats["money"] = max(0, stats["money"])
 
-def update_stats():
-    el = document.getElementById("stats")
-    el.innerHTML = (
-        f"<b>Day {current_day} of {DAYS_TOTAL}</b><br>"
-        f"Energy: {stats['energy']} | Talent: {stats['talent']} | "
-        f"Grades: {stats['grades']} | Money: ${stats['money']}"
-    )
+def render_header():
+    document.getElementById("day-text").innerText = f"Day {min(current_day, DAYS_TOTAL)} of {DAYS_TOTAL}"
+    done = min(current_day - 1, DAYS_TOTAL)
+    dots = "● " * done + "○ " * (DAYS_TOTAL - done)
+    document.getElementById("day-dots").innerText = dots.strip()
 
-def log(msg, is_event=False):
+def render_stats():
+    el = document.getElementById("stats")
+    el.innerHTML = f"""
+      <div class="stat-box">
+        <div class="stat-label"><span>⚡ Energy</span><b>{stats['energy']}/100</b></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:{stats['energy']}%; background:#58a6ff;"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label"><span>⚽ Talent</span><b>{stats['talent']}/100</b></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:{stats['talent']}%; background:#3fb950;"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label"><span>📚 Grades</span><b>{stats['grades']}/100</b></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:{stats['grades']}%; background:#bc8cff;"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label"><span>💵 Money</span><b>${stats['money']}</b></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:{min(100, stats['money']*2)}%; background:#d29922;"></div></div>
+      </div>
+    """
+
+def clear_log():
+    document.getElementById("log").innerHTML = ""
+
+def log(msg, cls=""):
     el = document.getElementById("log")
-    if is_event:
-        el.innerHTML += f'<span class="event">{msg}</span><br>'
-    else:
-        el.innerText += msg + "\n"
+    el.innerHTML += f'<div class="log-line {cls}">{msg}</div>'
 
 def clear_buttons():
     document.getElementById("buttons").innerHTML = ""
 
-def make_button(label, handler):
+def make_button(title, desc, handler, disabled=False):
     btn = document.createElement("button")
-    btn.innerText = label
+    btn.innerHTML = f'<span class="btn-title">{title}</span><span class="btn-desc">{desc}</span>'
     btn.onclick = handler
+    btn.disabled = disabled
     document.getElementById("buttons").appendChild(btn)
 
 # --- Random Events ---
 def trigger_random_event():
-    roll = random.random()
-    if roll > 0.30:  # 70% chance nothing happens
+    if random.random() > 0.35:
         return
 
     events = [
-        ("Scout in the stands! You impressed them. (+4 talent)", "talent", 4, "energy", 0),
-        ("You found $10 on the street. (+10 money)", "money", 10, "energy", 0),
-        ("Caught a cold. (-15 energy)", "energy", -15, "talent", 0),
-        ("Boss gave you a bonus at your part-time gig. (+8 money)", "money", 8, "energy", -5),
-        ("Late night gaming session. (-10 energy, -3 grades)", "energy", -10, "grades", -3),
+        ("Scout in the stands! You impressed them.", "talent", 4, "energy", -5, "log-event"),
+        ("You found $10 on the street.", "money", 10, "energy", 0, "log-good"),
+        ("Caught a cold. Rough night.", "energy", -15, "talent", 0, "log-bad"),
+        ("Extra shift paid off.", "money", 8, "energy", -5, "log-event"),
+        ("Late night gaming session.", "energy", -10, "grades", -3, "log-bad"),
+        ("A mate shouted you lunch.", "energy", 10, "money", 0, "log-good"),
     ]
 
-    msg, stat1, val1, stat2, val2 = random.choice(events)
-    stats[stat1] += val1
-    if val2 != 0:
-        stats[stat2] += val2
+    msg, s1, v1, s2, v2, cls = random.choice(events)
+    stats[s1] += v1
+    if v2 != 0:
+        stats[s2] += v2
     clamp()
-    log(f"[EVENT] {msg}", is_event=True)
+    log(f"[EVENT] {msg}", cls)
 
 # --- Actions ---
-def study():
-    stats["grades"] += 8
-    stats["energy"] -= 10
-    stats["money"] -= 3
-    after_action("You hit the books. Grades up, energy down, coffee money gone.")
-
-def train():
-    stats["talent"] += 5
-    stats["energy"] -= 25
-    stats["money"] -= 5
-    after_action("You grind on the pitch. Talent up, but you're knackered.")
-
-def rest():
-    stats["energy"] += 30
-    stats["money"] -= 2
-    after_action("You rest up. Energy restored. Snacks weren't free.")
-
-def socialize():
-    stats["grades"] -= 4
-    stats["energy"] -= 10
-    stats["money"] -= 10
-    after_action("You hang out with mates. Fun, but grades and wallet suffer.")
-
-def after_action(message):
+def after_action(message, log_cls=""):
     global current_day
-    log(message)
+    clear_log()
+    log(message, log_cls)
     clamp()
     trigger_random_event()
     current_day += 1
@@ -126,59 +224,68 @@ def after_action(message):
         end_game()
         return
 
+    render_header()
+    render_stats()
     clear_buttons()
-    update_stats()
     build_buttons()
 
+def do_study(event=None):
+    stats["grades"] += 8
+    stats["energy"] -= 10
+    stats["money"] -= 3
+    after_action("📚 You hit the books. Grades up, energy down, coffee money gone.")
+
+def do_train(event=None):
+    stats["talent"] += 5
+    stats["energy"] -= 25
+    stats["money"] -= 5
+    after_action("⚽ You grind on the pitch. Talent up, but you're knackered.")
+
+def do_rest(event=None):
+    stats["energy"] += 30
+    stats["money"] -= 2
+    after_action("🛌 You rest up. Energy restored. Snacks weren't free.")
+
+def do_socialize(event=None):
+    stats["grades"] -= 4
+    stats["energy"] -= 10
+    stats["money"] -= 10
+    after_action("🎉 You hang out with mates. Fun, but grades and wallet suffer.")
+
 def end_game():
+    render_header()
+    render_stats()
     clear_buttons()
-    log("\n=== END OF WEEK ===")
-    log(f"Final stats -> Energy: {stats['energy']} | Talent: {stats['talent']} | "
-        f"Grades: {stats['grades']} | Money: ${stats['money']}")
+    log("=== END OF WEEK ===", "log-event")
 
     if stats["talent"] >= 30 and stats["grades"] >= 50:
-        log("Verdict: Scouts noticed you. Keep going.")
+        verdict = "🏆 Scouts noticed you. Keep going."
+        cls = "log-good"
     elif stats["grades"] < 30:
-        log("Verdict: You had fun, but the classroom suffered.")
+        verdict = "📉 You had fun, but the classroom suffered."
+        cls = "log-bad"
     else:
-        log("Verdict: Solid week. Room to grow.")
+        verdict = "👍 Solid week. Room to grow."
+        cls = "log-event"
 
-    make_button("Play Again", lambda e: document.location.reload())
-
-def can_afford(cost):
-    if stats["money"] < cost:
-        log(f"Not enough money (need ${cost}, have ${stats['money']}). Pick something else.")
-        return False
-    return True
-
-def study_btn(event=None):
-    if not can_afford(3): return
-    study()
-
-def train_btn(event=None):
-    if stats["energy"] < 25:
-        log("Too tired to train. Rest first.")
-        return
-    if not can_afford(5): return
-    train()
-
-def rest_btn(event=None):
-    if not can_afford(2): return
-    rest()
-
-def socialize_btn(event=None):
-    if not can_afford(10): return
-    socialize()
+    log(verdict, cls)
+    make_button("Play Again", "Restart the week", lambda e: document.location.reload())
 
 def build_buttons():
-    make_button("Study (-$3, +8 grades)", study_btn)
-    make_button("Train (-$5, -25 energy, +5 talent)", train_btn)
-    make_button("Rest (-$2, +30 energy)", rest_btn)
-    make_button("Socialize (-$10, -4 grades)", socialize_btn)
+    can_study = stats["money"] >= 3
+    can_train = stats["energy"] >= 25 and stats["money"] >= 5
+    can_rest = stats["money"] >= 2
+    can_social = stats["money"] >= 10
+
+    make_button("Study", "+8 Grades · -10 Energy · -$3", do_study, not can_study)
+    make_button("Train", "+5 Talent · -25 Energy · -$5", do_train, not can_train)
+    make_button("Rest", "+30 Energy · -$2", do_rest, not can_rest)
+    make_button("Socialize", "-4 Grades · -10 Energy · -$10", do_socialize, not can_social)
 
 # --- Start ---
-update_stats()
-log("A week in the life of a young footballer. Choose wisely.\n")
+render_header()
+render_stats()
+log("A week in the life of a young footballer. Pick one action per day.", "log-muted")
 build_buttons()
   </script>
 </body>
