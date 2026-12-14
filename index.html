@@ -15,24 +15,37 @@
       max-width: 720px;
       margin: auto;
     }
-    h1 { font-size: 1.4rem; letter-spacing: 1px; margin: 0 0 0.2rem 0; }
-    .subtitle { color: #8b949e; font-size: 0.85rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.4rem; letter-spacing: 1px; margin: 0; }
+    .subtitle { color: #8b949e; font-size: 0.85rem; margin-bottom: 1.2rem; }
 
-    .day-bar {
+    .week-bar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
+      align-items: center;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
       font-size: 0.9rem;
-      color: #8b949e;
     }
     .dots { letter-spacing: 4px; color: #58a6ff; }
+
+    #coach {
+      background: #1c2128;
+      border-left: 3px solid #d29922;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: #d29922;
+      margin-bottom: 12px;
+      border-radius: 0 6px 6px 0;
+    }
 
     #stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 1rem;
+      margin-bottom: 12px;
     }
     .stat-box {
       background: #161b22;
@@ -48,25 +61,16 @@
       margin-bottom: 6px;
     }
     .stat-label b { color: #e6edf3; }
-    .bar-bg {
-      background: #21262d;
-      height: 8px;
-      border-radius: 4px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 4px;
-      transition: width 0.25s ease;
-    }
+    .bar-bg { background: #21262d; height: 8px; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.25s ease; }
 
     #log {
       background: #161b22;
       border: 1px solid #30363d;
       border-radius: 8px;
       padding: 1rem;
-      min-height: 110px;
-      margin-bottom: 1rem;
+      min-height: 120px;
+      margin-bottom: 12px;
       line-height: 1.6;
       font-size: 0.95rem;
     }
@@ -76,11 +80,7 @@
     .log-event { color: #d29922; font-weight: bold; }
     .log-muted { color: #8b949e; font-style: italic; }
 
-    #buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    #buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     button {
       background: #21262d;
       color: #e6edf3;
@@ -97,31 +97,21 @@
       border-color: #58a6ff;
       transform: translateY(-1px);
     }
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-title { font-weight: bold; font-size: 0.95rem; display: block; }
     .btn-desc { font-size: 0.78rem; color: #8b949e; margin-top: 2px; display: block; }
-
-    .verdict-box {
-      background: #161b22;
-      border: 2px solid #58a6ff;
-      border-radius: 8px;
-      padding: 1.2rem;
-      margin-top: 1rem;
-    }
   </style>
 </head>
 <body>
   <h1>PROSPECTS</h1>
-  <div class="subtitle">v0.2 — A week in the life of a young footballer</div>
+  <div class="subtitle">v0.3 — 5 Weeks to the Academy Trial</div>
 
-  <div class="day-bar">
-    <span id="day-text">Day 1 of 7</span>
+  <div class="week-bar">
+    <span id="day-text">Week 1 · Day 1</span>
     <span id="day-dots" class="dots"></span>
   </div>
 
+  <div id="coach"></div>
   <div id="stats"></div>
   <div id="log"></div>
   <div id="buttons"></div>
@@ -130,6 +120,11 @@
 import random
 from pyscript import document
 
+TARGET_TALENT = 35
+TARGET_GRADES = 50
+TOTAL_WEEKS = 5
+DAYS_PER_WEEK = 5
+
 stats = {
     "energy": 100,
     "talent": 10,
@@ -137,8 +132,9 @@ stats = {
     "money": 20,
 }
 
-DAYS_TOTAL = 7
-current_day = 1
+day = 1
+total_days = TOTAL_WEEKS * DAYS_PER_WEEK
+finished = False
 
 def clamp():
     stats["energy"] = max(0, min(100, stats["energy"]))
@@ -146,11 +142,35 @@ def clamp():
     stats["grades"] = max(0, min(100, stats["grades"]))
     stats["money"] = max(0, stats["money"])
 
+def current_week():
+    return ((day - 1) // DAYS_PER_WEEK) + 1
+
 def render_header():
-    document.getElementById("day-text").innerText = f"Day {min(current_day, DAYS_TOTAL)} of {DAYS_TOTAL}"
-    done = min(current_day - 1, DAYS_TOTAL)
-    dots = "● " * done + "○ " * (DAYS_TOTAL - done)
+    w = current_week()
+    d_in_week = ((day - 1) % DAYS_PER_WEEK) + 1
+    document.getElementById("day-text").innerText = f"Week {w} of {TOTAL_WEEKS} · Day {d_in_week}/5"
+    done = day - 1
+    dots = "● " * done + "○ " * (total_days - done)
     document.getElementById("day-dots").innerText = dots.strip()
+
+def render_coach():
+    el = document.getElementById("coach")
+    if finished:
+        el.innerText = "Season over. The gaffer is reviewing your tape."
+        return
+
+    msgs = []
+    if stats["energy"] < 30:
+        msgs.append("Coach: 'You look dead on your feet, son. Rest before you break.'")
+    if stats["talent"] < TARGET_TALENT - 15:
+        msgs.append("Coach: 'Trial is coming. Your touch needs serious work.'")
+    if stats["grades"] < TARGET_GRADES - 15:
+        msgs.append("Teacher: 'One more bad exam and you're benched at home.'")
+    if stats["money"] < 5:
+        msgs.append("Coach: 'Sort your wallet out — can't play hungry.'")
+    if not msgs:
+        msgs.append("Coach: 'Keep this up and you might actually make it.'")
+    el.innerText = msgs[0]
 
 def render_stats():
     el = document.getElementById("stats")
@@ -160,11 +180,11 @@ def render_stats():
         <div class="bar-bg"><div class="bar-fill" style="width:{stats['energy']}%; background:#58a6ff;"></div></div>
       </div>
       <div class="stat-box">
-        <div class="stat-label"><span>⚽ Talent</span><b>{stats['talent']}/100</b></div>
+        <div class="stat-label"><span>⚽ Talent</span><b>{stats['talent']}/{TARGET_TALENT}+</b></div>
         <div class="bar-bg"><div class="bar-fill" style="width:{stats['talent']}%; background:#3fb950;"></div></div>
       </div>
       <div class="stat-box">
-        <div class="stat-label"><span>📚 Grades</span><b>{stats['grades']}/100</b></div>
+        <div class="stat-label"><span>📚 Grades</span><b>{stats['grades']}/{TARGET_GRADES}+</b></div>
         <div class="bar-bg"><div class="bar-fill" style="width:{stats['grades']}%; background:#bc8cff;"></div></div>
       </div>
       <div class="stat-box">
@@ -190,13 +210,12 @@ def make_button(title, desc, handler, disabled=False):
     btn.disabled = disabled
     document.getElementById("buttons").appendChild(btn)
 
-# --- Random Events ---
 def trigger_random_event():
-    if random.random() > 0.35:
+    if random.random() > 0.40:
         return
 
     events = [
-        ("Scout in the stands! You impressed them.", "talent", 4, "energy", -5, "log-event"),
+        ("Scout in the stands! They noticed your footwork.", "talent", 4, "energy", -5, "log-event"),
         ("You found $10 on the street.", "money", 10, "energy", 0, "log-good"),
         ("Caught a cold. Rough night.", "energy", -15, "talent", 0, "log-bad"),
         ("Extra shift paid off.", "money", 8, "energy", -5, "log-event"),
@@ -211,20 +230,25 @@ def trigger_random_event():
     clamp()
     log(f"[EVENT] {msg}", cls)
 
-# --- Actions ---
 def after_action(message, log_cls=""):
-    global current_day
+    global day
     clear_log()
     log(message, log_cls)
     clamp()
     trigger_random_event()
-    current_day += 1
 
-    if current_day > DAYS_TOTAL:
+    # Force-rest if energy hits 0
+    if stats["energy"] <= 0:
+        log("😵 You collapse from exhaustion. Next day is forced rest.", "log-bad")
+        stats["energy"] = 30
+
+    day += 1
+    if day > total_days:
         end_game()
         return
 
     render_header()
+    render_coach()
     render_stats()
     clear_buttons()
     build_buttons()
@@ -253,23 +277,41 @@ def do_socialize(event=None):
     after_action("🎉 You hang out with mates. Fun, but grades and wallet suffer.")
 
 def end_game():
+    global finished
+    finished = True
     render_header()
+    render_coach()
     render_stats()
     clear_buttons()
-    log("=== END OF WEEK ===", "log-event")
+    log("=== ACADEMY TRIAL: FINAL VERDICT ===", "log-event")
 
-    if stats["talent"] >= 30 and stats["grades"] >= 50:
-        verdict = "🏆 Scouts noticed you. Keep going."
+    passed = stats["talent"] >= TARGET_TALENT and stats["grades"] >= TARGET_GRADES
+
+    if passed and stats["talent"] >= TARGET_TALENT + 10:
+        grade = "S"
+        story = "🏆 SIGNED! The academy director personally shook your hand. You're the talk of the trial."
         cls = "log-good"
-    elif stats["grades"] < 30:
-        verdict = "📉 You had fun, but the classroom suffered."
-        cls = "log-bad"
-    else:
-        verdict = "👍 Solid week. Room to grow."
+    elif passed:
+        grade = "A"
+        story = "✅ SIGNED! You earned your spot at the academy. Hard work paid off."
+        cls = "log-good"
+    elif stats["talent"] >= TARGET_TALENT:
+        grade = "B"
+        story = "📋 RESERVE LIST. Your football was good enough, but your grades held you back. Come back next year."
         cls = "log-event"
+    elif stats["grades"] >= TARGET_GRADES:
+        grade = "C"
+        story = "📚 ACADEMIC PASS. The books are sorted, but you didn't show enough on the pitch."
+        cls = "log-event"
+    else:
+        grade = "F"
+        story = "❌ REJECTED. Neither the pitch nor the classroom went your way. Back to the drawing board."
+        cls = "log-bad"
 
-    log(verdict, cls)
-    make_button("Play Again", "Restart the week", lambda e: document.location.reload())
+    log(f"FINAL GRADE: {grade}", "log-event")
+    log(story, cls)
+    log(f"Talent: {stats['talent']} (needed {TARGET_TALENT}) | Grades: {stats['grades']} (needed {TARGET_GRADES})", "log-muted")
+    make_button("Play Again", "Start a new 5-week trial", lambda e: document.location.reload())
 
 def build_buttons():
     can_study = stats["money"] >= 3
@@ -284,8 +326,9 @@ def build_buttons():
 
 # --- Start ---
 render_header()
+render_coach()
 render_stats()
-log("A week in the life of a young footballer. Pick one action per day.", "log-muted")
+log("5 weeks until the Academy Trial. Reach Talent 35+ and keep Grades 50+.", "log-muted")
 build_buttons()
   </script>
 </body>
