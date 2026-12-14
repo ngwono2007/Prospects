@@ -104,7 +104,7 @@
 </head>
 <body>
   <h1>PROSPECTS</h1>
-  <div class="subtitle">v0.3 — 5 Weeks to the Academy Trial</div>
+  <div class="subtitle">v0.4 — 5 Weeks to the Academy Trial</div>
 
   <div class="week-bar">
     <span id="day-text">Week 1 · Day 1</span>
@@ -130,6 +130,7 @@ stats = {
     "talent": 10,
     "grades": 50,
     "money": 20,
+    "stress": 10,
 }
 
 day = 1
@@ -141,6 +142,7 @@ def clamp():
     stats["talent"] = max(0, min(100, stats["talent"]))
     stats["grades"] = max(0, min(100, stats["grades"]))
     stats["money"] = max(0, stats["money"])
+    stats["stress"] = max(0, min(100, stats["stress"]))
 
 def current_week():
     return ((day - 1) // DAYS_PER_WEEK) + 1
@@ -160,6 +162,8 @@ def render_coach():
         return
 
     msgs = []
+    if stats["stress"] >= 70:
+        msgs.append("Coach: 'You're wound up tight. Take a breather before you snap.'")
     if stats["energy"] < 30:
         msgs.append("Coach: 'You look dead on your feet, son. Rest before you break.'")
     if stats["talent"] < TARGET_TALENT - 15:
@@ -167,13 +171,14 @@ def render_coach():
     if stats["grades"] < TARGET_GRADES - 15:
         msgs.append("Teacher: 'One more bad exam and you're benched at home.'")
     if stats["money"] < 5:
-        msgs.append("Coach: 'Sort your wallet out — can't play hungry.'")
+        msgs.append("Coach: 'Sort your wallet out — mow a lawn or something.'")
     if not msgs:
         msgs.append("Coach: 'Keep this up and you might actually make it.'")
     el.innerText = msgs[0]
 
 def render_stats():
     el = document.getElementById("stats")
+    stress_color = "#f85149" if stats["stress"] >= 70 else ("#d29922" if stats["stress"] >= 40 else "#39c5cf")
     el.innerHTML = f"""
       <div class="stat-box">
         <div class="stat-label"><span>⚡ Energy</span><b>{stats['energy']}/100</b></div>
@@ -190,6 +195,10 @@ def render_stats():
       <div class="stat-box">
         <div class="stat-label"><span>💵 Money</span><b>${stats['money']}</b></div>
         <div class="bar-bg"><div class="bar-fill" style="width:{min(100, stats['money']*2)}%; background:#d29922;"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label"><span>🧠 Stress</span><b>{stats['stress']}/100</b></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:{stats['stress']}%; background:{stress_color};"></div></div>
       </div>
     """
 
@@ -215,12 +224,13 @@ def trigger_random_event():
         return
 
     events = [
-        ("Scout in the stands! They noticed your footwork.", "talent", 4, "energy", -5, "log-event"),
-        ("You found $10 on the street.", "money", 10, "energy", 0, "log-good"),
-        ("Caught a cold. Rough night.", "energy", -15, "talent", 0, "log-bad"),
-        ("Extra shift paid off.", "money", 8, "energy", -5, "log-event"),
-        ("Late night gaming session.", "energy", -10, "grades", -3, "log-bad"),
-        ("A mate shouted you lunch.", "energy", 10, "money", 0, "log-good"),
+        ("Scout in the stands! They noticed your footwork.", "talent", 4, "stress", 5, "log-event"),
+        ("You found $10 on the street.", "money", 10, "stress", -5, "log-good"),
+        ("Caught a cold. Rough night.", "energy", -15, "stress", 10, "log-bad"),
+        ("Extra shift paid off.", "money", 8, "stress", 8, "log-event"),
+        ("Late night gaming session.", "energy", -10, "stress", -10, "log-bad"),
+        ("A mate shouted you lunch.", "energy", 10, "stress", -8, "log-good"),
+        ("A good night's sleep.", "energy", 15, "stress", -10, "log-good"),
     ]
 
     msg, s1, v1, s2, v2, cls = random.choice(events)
@@ -237,10 +247,13 @@ def after_action(message, log_cls=""):
     clamp()
     trigger_random_event()
 
-    # Force-rest if energy hits 0
     if stats["energy"] <= 0:
         log("😵 You collapse from exhaustion. Next day is forced rest.", "log-bad")
         stats["energy"] = 30
+    if stats["stress"] >= 100:
+        log("🔥 BURNOUT! You snap under pressure and take a forced rest day.", "log-bad")
+        stats["stress"] = 40
+        stats["energy"] = max(20, stats["energy"])
 
     day += 1
     if day > total_days:
@@ -257,24 +270,35 @@ def do_study(event=None):
     stats["grades"] += 8
     stats["energy"] -= 10
     stats["money"] -= 3
-    after_action("📚 You hit the books. Grades up, energy down, coffee money gone.")
+    stats["stress"] += 8
+    after_action("📚 You hit the books. Grades up, stress up, coffee money gone.")
 
 def do_train(event=None):
     stats["talent"] += 5
     stats["energy"] -= 25
     stats["money"] -= 5
-    after_action("⚽ You grind on the pitch. Talent up, but you're knackered.")
+    stats["stress"] += 10
+    after_action("⚽ You grind on the pitch. Talent up, stress up, knackered.")
 
 def do_rest(event=None):
-    stats["energy"] += 30
+    recovered = 20 if stats["stress"] >= 60 else 30
+    stats["energy"] += recovered
+    stats["stress"] -= 25
     stats["money"] -= 2
-    after_action("🛌 You rest up. Energy restored. Snacks weren't free.")
+    after_action(f"🛌 You rest up. (+{recovered} energy, -25 stress). Snacks weren't free.")
 
 def do_socialize(event=None):
     stats["grades"] -= 4
     stats["energy"] -= 10
     stats["money"] -= 10
-    after_action("🎉 You hang out with mates. Fun, but grades and wallet suffer.")
+    stats["stress"] -= 20
+    after_action("🎉 You hang out with mates. Stress down, grades and wallet suffer.")
+
+def do_work(event=None):
+    stats["money"] += 12
+    stats["energy"] -= 20
+    stats["stress"] += 10
+    after_action("🌿 You mow lawns and do odd jobs. +$12, but tiring and stressful.")
 
 def end_game():
     global finished
@@ -286,17 +310,22 @@ def end_game():
     log("=== ACADEMY TRIAL: FINAL VERDICT ===", "log-event")
 
     passed = stats["talent"] >= TARGET_TALENT and stats["grades"] >= TARGET_GRADES
+    stress_penalty = stats["stress"] >= 70
 
-    if passed and stats["talent"] >= TARGET_TALENT + 10:
+    if passed and stats["talent"] >= TARGET_TALENT + 10 and not stress_penalty:
         grade = "S"
         story = "🏆 SIGNED! The academy director personally shook your hand. You're the talk of the trial."
         cls = "log-good"
-    elif passed:
+    elif passed and not stress_penalty:
         grade = "A"
         story = "✅ SIGNED! You earned your spot at the academy. Hard work paid off."
         cls = "log-good"
-    elif stats["talent"] >= TARGET_TALENT:
+    elif passed and stress_penalty:
         grade = "B"
+        story = "⚠️ SIGNED ON PROBATION. You made the cut, but the club is worried about your burnout."
+        cls = "log-event"
+    elif stats["talent"] >= TARGET_TALENT:
+        grade = "B-"
         story = "📋 RESERVE LIST. Your football was good enough, but your grades held you back. Come back next year."
         cls = "log-event"
     elif stats["grades"] >= TARGET_GRADES:
@@ -310,19 +339,21 @@ def end_game():
 
     log(f"FINAL GRADE: {grade}", "log-event")
     log(story, cls)
-    log(f"Talent: {stats['talent']} (needed {TARGET_TALENT}) | Grades: {stats['grades']} (needed {TARGET_GRADES})", "log-muted")
+    log(f"Talent: {stats['talent']} (needed {TARGET_TALENT}) | Grades: {stats['grades']} (needed {TARGET_GRADES}) | Stress: {stats['stress']}", "log-muted")
     make_button("Play Again", "Start a new 5-week trial", lambda e: document.location.reload())
 
 def build_buttons():
-    can_study = stats["money"] >= 3
+    can_study = stats["money"] >= 3 and stats["energy"] >= 10
     can_train = stats["energy"] >= 25 and stats["money"] >= 5
     can_rest = stats["money"] >= 2
-    can_social = stats["money"] >= 10
+    can_social = stats["money"] >= 10 and stats["energy"] >= 10
+    can_work = stats["energy"] >= 20
 
-    make_button("Study", "+8 Grades · -10 Energy · -$3", do_study, not can_study)
-    make_button("Train", "+5 Talent · -25 Energy · -$5", do_train, not can_train)
-    make_button("Rest", "+30 Energy · -$2", do_rest, not can_rest)
-    make_button("Socialize", "-4 Grades · -10 Energy · -$10", do_socialize, not can_social)
+    make_button("Study", "+8 Grades · -10 Energy · -$3 · +8 Stress", do_study, not can_study)
+    make_button("Train", "+5 Talent · -25 Energy · -$5 · +10 Stress", do_train, not can_train)
+    make_button("Rest", "+30 Energy · -$2 · -25 Stress", do_rest, not can_rest)
+    make_button("Socialize", "-4 Grades · -10 Energy · -$10 · -20 Stress", do_socialize, not can_social)
+    make_button("Odd Jobs", "+$12 · -20 Energy · +10 Stress", do_work, not can_work)
 
 # --- Start ---
 render_header()
