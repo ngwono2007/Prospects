@@ -16,15 +16,17 @@
       cursor: pointer; border-radius: 4px;
     }
     button:hover { background: #3a3a3a; }
+    .event { color: #ffd166; margin: 6px 0; }
   </style>
 </head>
 <body>
-  <h2>PROSPECTS v0.1</h2>
+  <h2>PROSPECTS v0.2</h2>
   <div id="stats"></div>
   <div id="log"></div>
   <div id="buttons"></div>
 
   <script type="py">
+import random
 from pyscript import document
 
 stats = {
@@ -39,7 +41,6 @@ current_day = 1
 game_over = False
 
 def clamp():
-    """Keep stats within sane limits."""
     stats["energy"] = max(0, min(100, stats["energy"]))
     stats["talent"] = max(0, min(100, stats["talent"]))
     stats["grades"] = max(0, min(100, stats["grades"]))
@@ -53,48 +54,72 @@ def update_stats():
         f"Grades: {stats['grades']} | Money: ${stats['money']}"
     )
 
-def log(msg):
+def log(msg, is_event=False):
     el = document.getElementById("log")
-    el.innerText += msg + "\n"
+    if is_event:
+        el.innerHTML += f'<span class="event">{msg}</span><br>'
+    else:
+        el.innerText += msg + "\n"
 
 def clear_buttons():
     document.getElementById("buttons").innerHTML = ""
 
 def make_button(label, handler):
-    from pyscript import document as doc
-    btn = doc.createElement("button")
+    btn = document.createElement("button")
     btn.innerText = label
     btn.onclick = handler
-    doc.getElementById("buttons").appendChild(btn)
+    document.getElementById("buttons").appendChild(btn)
+
+# --- Random Events ---
+def trigger_random_event():
+    roll = random.random()
+    if roll > 0.30:  # 70% chance nothing happens
+        return
+
+    events = [
+        ("Scout in the stands! You impressed them. (+4 talent)", "talent", 4, "energy", 0),
+        ("You found $10 on the street. (+10 money)", "money", 10, "energy", 0),
+        ("Caught a cold. (-15 energy)", "energy", -15, "talent", 0),
+        ("Boss gave you a bonus at your part-time gig. (+8 money)", "money", 8, "energy", -5),
+        ("Late night gaming session. (-10 energy, -3 grades)", "energy", -10, "grades", -3),
+    ]
+
+    msg, stat1, val1, stat2, val2 = random.choice(events)
+    stats[stat1] += val1
+    if val2 != 0:
+        stats[stat2] += val2
+    clamp()
+    log(f"[EVENT] {msg}", is_event=True)
 
 # --- Actions ---
-def study(event=None):
+def study():
     stats["grades"] += 8
     stats["energy"] -= 10
     stats["money"] -= 3
     after_action("You hit the books. Grades up, energy down, coffee money gone.")
 
-def train(event=None):
+def train():
     stats["talent"] += 5
     stats["energy"] -= 25
     stats["money"] -= 5
     after_action("You grind on the pitch. Talent up, but you're knackered.")
 
-def rest(event=None):
+def rest():
     stats["energy"] += 30
     stats["money"] -= 2
     after_action("You rest up. Energy restored. Snacks weren't free.")
 
-def socialize(event=None):
+def socialize():
     stats["grades"] -= 4
     stats["energy"] -= 10
     stats["money"] -= 10
     after_action("You hang out with mates. Fun, but grades and wallet suffer.")
 
 def after_action(message):
-    global current_day, game_over
+    global current_day
     log(message)
     clamp()
+    trigger_random_event()
     current_day += 1
 
     if current_day > DAYS_TOTAL:
@@ -106,14 +131,11 @@ def after_action(message):
     build_buttons()
 
 def end_game():
-    global game_over
-    game_over = True
     clear_buttons()
     log("\n=== END OF WEEK ===")
     log(f"Final stats -> Energy: {stats['energy']} | Talent: {stats['talent']} | "
         f"Grades: {stats['grades']} | Money: ${stats['money']}")
 
-    # Simple verdict for v0.1
     if stats["talent"] >= 30 and stats["grades"] >= 50:
         log("Verdict: Scouts noticed you. Keep going.")
     elif stats["grades"] < 30:
