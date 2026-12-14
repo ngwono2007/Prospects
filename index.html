@@ -30,7 +30,7 @@
       background:#1c2128; border:1px solid #30363d; border-radius:8px;
       padding:8px 12px; margin-bottom:10px;
     }
-    #avatar-preview img { width:56px; height:56px; border-radius:50%; background:#0f1115; border:2px solid #58a6ff; }
+    #avatar-preview img { width:56px; height:56px; border-radius:50%; background:#0f1115; border:2px solid #58a6ff; object-fit:cover; }
     #start-btn { width:100%; background:#238636; color:#fff; border:1px solid #2ea043; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer; }
 
     .top-panel { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:10px 14px; margin-bottom:8px; }
@@ -39,7 +39,7 @@
       margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap:10px;
     }
     .age-left { display:flex; align-items:center; gap:10px; }
-    .header-avatar { width:40px; height:40px; border-radius:50%; background:#0f1115; border:2px solid #3fb950; }
+    .header-avatar { width:40px; height:40px; border-radius:50%; background:#0f1115; border:2px solid #3fb950; object-fit:cover; }
     .club-tag { font-size: 0.82rem; color: #3fb950; font-weight: normal; text-align:right; }
     .progress-bg { background:#21262d; height:10px; border-radius:5px; overflow:hidden; margin-bottom:6px; }
     .progress-fill { height:100%; background:linear-gradient(90deg,#58a6ff,#3fb950); transition:width 0.2s; }
@@ -94,7 +94,7 @@
 </head>
 <body>
   <h1>PROSPECTS</h1>
-  <div class="subtitle">v4.6 — Football Career, College & Life Simulator</div>
+  <div class="subtitle">v4.7 — Football Career, College & Life Simulator</div>
 
   <div id="setup">
     <div class="setup-grid">
@@ -135,14 +135,14 @@
       </div>
     </div>
 
-    <button id="start-btn" onclick="startGame()">Start Career (Age 16)</button>
+    <button id="start-btn">Start Career (Age 16)</button>
   </div>
 
   <div id="app" style="display:none;">
     <div class="top-panel">
       <div class="age-header">
         <div class="age-left">
-          <img id="hdr-avatar" class="header-avatar" src="" alt="Avatar">
+          <img id="hdr-avatar" class="header-avatar" src="https://api.dicebear.com/9.x/adventurer/svg?seed=prospect7&backgroundColor=b6e3f4" alt="Avatar">
           <span id="hdr-age-week">Age 16 · Week 1</span>
         </div>
         <span id="hdr-club" class="club-tag">Club: Local Youth · School</span>
@@ -183,41 +183,17 @@
     </div>
 
     <div id="tabs">
-      <button class="tab-btn active" id="tab-home" onclick="switchTab('home')">🏠 Home</button>
-      <button class="tab-btn" id="tab-rest" onclick="switchTab('rest')">🛌 Rest</button>
-      <button class="tab-btn" id="tab-work" onclick="switchTab('work')">💼 Work/Edu</button>
-      <button class="tab-btn" id="tab-invest" onclick="switchTab('invest')">📈 Invest</button>
-      <button class="tab-btn" id="tab-family" onclick="switchTab('family')">❤️ Family</button>
+      <button class="tab-btn active" id="tab-home">🏠 Home</button>
+      <button class="tab-btn" id="tab-rest">🛌 Rest</button>
+      <button class="tab-btn" id="tab-work">💼 Work/Edu</button>
+      <button class="tab-btn" id="tab-invest">📈 Invest</button>
+      <button class="tab-btn" id="tab-family">❤️ Family</button>
     </div>
 
     <div id="content-box"></div>
 
-    <button class="next-week-btn" onclick="advanceWeek()">+ 1 WEEK ▶</button>
+    <button class="next-week-btn" id="next-week-btn">+ 1 WEEK ▶</button>
   </div>
-
-  <script>
-    function updatePreview() {
-      const seed = document.getElementById("avatar-seed").value.trim() || "prospect7";
-      const bg = document.getElementById("kit-color").value;
-      document.getElementById("preview-img").src =
-        `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(seed)}&backgroundColor=${bg}`;
-    }
-    document.getElementById("avatar-seed").addEventListener("input", updatePreview);
-    document.getElementById("kit-color").addEventListener("change", updatePreview);
-
-    function startGame() {
-      const name = document.getElementById("player-name").value.trim() || "Rookie";
-      const pos = document.getElementById("player-position").value;
-      const seed = document.getElementById("avatar-seed").value.trim() || "prospect7";
-      const bg = document.getElementById("kit-color").value;
-      document.getElementById("setup").style.display = "none";
-      document.getElementById("app").style.display = "block";
-      window.pyStart(name, pos, seed, bg);
-    }
-    function switchTab(tab) { window.pySwitchTab(tab); }
-    function advanceWeek() { window.pyAdvanceWeek(); }
-    function choose18(choice) { window.pyChoose18(choice); }
-  </script>
 
   <script type="py">
 import random
@@ -243,39 +219,23 @@ age18_decided = False
 age18_prompt_shown = False
 season_goals = 0
 season_apps = 0
+started = False
 
 caps = {"train": 0, "gym": 0, "study": 0, "work": 0, "rest": 0, "family": 0}
 CAPS_MAX = {"train": 3, "gym": 2, "study": 2, "work": 1, "rest": 2, "family": 2}
 
 stats = {
-    "fitness": 85,
-    "skill": 12,
-    "reputation": 2,
-    "family": 60,
-    "stress": 10,
-    "grades": 55,
-    "money": 100,
-    "morale": 70,
+    "fitness": 85, "skill": 12, "reputation": 2, "family": 60,
+    "stress": 10, "grades": 55, "money": 100, "morale": 70,
 }
 
 assets = {
-    "house_tier": 0, "house_val": 0,
-    "car_tier": 0, "car_val": 0,
-    "rental": False,
-    "startup": False, "startup_val": 0,
-    "index": 0,
+    "house_tier": 0, "house_val": 0, "car_tier": 0, "car_val": 0,
+    "rental": False, "startup": False, "startup_val": 0, "index": 0,
 }
 
 family = {"partner": False, "partner_name": "", "married": False, "kids": []}
-
-career = {
-    "tier": 1,
-    "club": "Local Youth",
-    "wage": 25,
-    "goals": 0,
-    "apps": 0,
-    "league_name": "Youth League",
-}
+career = {"tier": 1, "club": "Local Youth", "wage": 25, "goals": 0, "apps": 0, "league_name": "Youth League"}
 
 league_table = [
     {"name": "Local Youth", "pts": 0},
@@ -304,12 +264,8 @@ def clamp():
 
 def net_worth():
     return (
-        stats["money"]
-        + assets["house_val"]
-        + assets["car_val"]
-        + assets["index"]
-        + assets["startup_val"]
-        + (22000 if assets["rental"] else 0)
+        stats["money"] + assets["house_val"] + assets["car_val"]
+        + assets["index"] + assets["startup_val"] + (22000 if assets["rental"] else 0)
     )
 
 def weekly_expenses():
@@ -324,7 +280,8 @@ def weekly_expenses():
 def render_top_bar():
     document.getElementById("hdr-age-week").innerText = f"Age {age} · Week {week}"
     document.getElementById("hdr-club").innerText = f"Club: {career['club']} · {education_status}"
-    document.getElementById("hdr-avatar").src = avatar_url
+    img = document.getElementById("hdr-avatar")
+    img.src = avatar_url
     pct = (week - 1) / 52 * 100
     document.getElementById("age-prog").style.width = f"{pct}%"
     block = (week - 1) // 4
@@ -342,6 +299,8 @@ def make_btn(title, desc, func, disabled=False):
     return btn
 
 def render_all():
+    if not started:
+        return
     render_top_bar()
     for t in ["home", "rest", "work", "invest", "family"]:
         document.getElementById(f"tab-{t}").className = "tab-btn" + (" active" if t == active_tab else "")
@@ -350,18 +309,11 @@ def render_all():
 
     box = document.getElementById("content-box")
     box.innerHTML = ""
-
-    if active_tab == "home":
-        render_home(box)
-    elif active_tab == "rest":
-        render_rest(box)
-    elif active_tab == "work":
-        render_work(box)
-    elif active_tab == "invest":
-        render_invest(box)
-    elif active_tab == "family":
-        render_family(box)
-
+    if active_tab == "home": render_home(box)
+    elif active_tab == "rest": render_rest(box)
+    elif active_tab == "work": render_work(box)
+    elif active_tab == "invest": render_invest(box)
+    elif active_tab == "family": render_family(box)
     render_log(box)
 
 def render_log(parent):
@@ -524,14 +476,15 @@ def render_invest(box):
     d.innerText = "Transfers happen at the end of each season (Week 52) when you meet age & performance requirements."
     box.appendChild(d)
 
-    # Show season transfer status (read-only info)
     age_req = {2: 18, 3: 20, 4: 22}
     rep_req = {2: 15, 3: 35, 4: 60}
+    goals_req = {2: 4, 3: 10, 4: 18}
     next_t = career["tier"] + 1
     if career["tier"] < 4 and not retired:
         need_age = age_req.get(next_t, 99)
         need_rep = rep_req.get(next_t, 999)
-        if age >= need_age and stats["reputation"] >= need_rep:
+        need_goals = goals_req.get(next_t, 999)
+        if age >= need_age and stats["reputation"] >= need_rep and season_goals >= need_goals:
             b = document.createElement("div")
             b.className = "info-banner"
             b.innerText = f"✅ Eligible for Tier {next_t} promotion at the end of this season (Week 52)!"
@@ -539,7 +492,7 @@ def render_invest(box):
         else:
             b = document.createElement("div")
             b.className = "warn-banner"
-            b.innerText = f"Tier {next_t} requires Age {need_age}+ and Reputation {need_rep}+ (You: Age {age}, Rep {stats['reputation']}). Evaluated at Week 52."
+            b.innerText = f"Tier {next_t} at Week 52 requires Age {need_age}+, Rep {need_rep}+, Season Goals {need_goals}+ (You: Age {age}, Rep {stats['reputation']}, Goals {season_goals})."
             box.appendChild(b)
 
     ag = document.createElement("div")
@@ -888,12 +841,10 @@ def end_of_season_eval():
     global career, league_table, season_goals, season_apps, college_graduated
     log_msg("=== END OF SEASON EVALUATION (WEEK 52) ===", "log-event")
 
-    # Graduation check at age 21
     if age == 21 and education_status in ("College", "Both") and stats["grades"] >= 55:
         college_graduated = True
         log_msg("🎓 Graduated from college!", "log-good")
 
-    # Age-gated club promotions
     age_req = {2: 18, 3: 20, 4: 22}
     rep_req = {2: 15, 3: 35, 4: 60}
     goals_req = {2: 4, 3: 10, 4: 18}
@@ -1002,41 +953,29 @@ def choose18_func(choice):
     age18_decided = True
     age18_prompt_shown = False
     if choice == "football":
-        education_status = "Football"
-        career_path = "Football Only"
-        stats["skill"] += 6
-        CAPS_MAX["work"] = 2
-        log_msg("⚽ Age 18: You chose Football Only. Full-time football ahead.", "log-event")
+        education_status = "Football"; career_path = "Football Only"
+        stats["skill"] += 6; CAPS_MAX["work"] = 2
+        log_msg("⚽ Age 18: You chose Football Only.", "log-event")
     elif choice == "athlete":
-        education_status = "Both"
-        career_path = "College + Football"
-        stats["skill"] += 3; stats["grades"] += 5; stats["stress"] += 10
-        CAPS_MAX["work"] = 1
-        log_msg("⚖️ Age 18: You chose College + Football (Student-Athlete).", "log-event")
+        education_status = "Both"; career_path = "College + Football"
+        stats["skill"] += 3; stats["grades"] += 5; stats["stress"] += 10; CAPS_MAX["work"] = 1
+        log_msg("⚖️ Age 18: You chose College + Football.", "log-event")
     elif choice == "college_engineering":
-        education_status = "College"
-        career_path = "College: Engineering"
-        stats["grades"] += 8
-        CAPS_MAX["work"] = 1
-        log_msg("🎓 Age 18: You entered College for Engineering.", "log-event")
+        education_status = "College"; career_path = "College: Engineering"
+        stats["grades"] += 8; CAPS_MAX["work"] = 1
+        log_msg("🎓 Age 18: College for Engineering.", "log-event")
     elif choice == "college_medicine":
-        education_status = "College"
-        career_path = "College: Medicine"
-        stats["grades"] += 8
-        CAPS_MAX["work"] = 1
-        log_msg("🎓 Age 18: You entered College for Medicine.", "log-event")
+        education_status = "College"; career_path = "College: Medicine"
+        stats["grades"] += 8; CAPS_MAX["work"] = 1
+        log_msg("🎓 Age 18: College for Medicine.", "log-event")
     elif choice == "college_business":
-        education_status = "College"
-        career_path = "College: Business"
-        stats["grades"] += 8
-        CAPS_MAX["work"] = 1
-        log_msg("🎓 Age 18: You entered College for Business.", "log-event")
+        education_status = "College"; career_path = "College: Business"
+        stats["grades"] += 8; CAPS_MAX["work"] = 1
+        log_msg("🎓 Age 18: College for Business.", "log-event")
     else:
-        education_status = "College"
-        career_path = "College Only"
-        stats["grades"] += 10
-        CAPS_MAX["work"] = 2
-        log_msg("💼 Age 18: You chose College Only (Career Focus).", "log-event")
+        education_status = "College"; career_path = "College Only"
+        stats["grades"] += 10; CAPS_MAX["work"] = 2
+        log_msg("💼 Age 18: College Only.", "log-event")
     clamp()
     render_all()
 
@@ -1045,20 +984,39 @@ def switch_tab_func(tab):
     active_tab = tab
     render_all()
 
-def start_func(name=None, pos=None, seed=None, bg=None):
-    global player_name, player_position, avatar_url
-    if name: player_name = str(name)
-    if pos: player_position = str(pos)
-    s = str(seed) if seed else "prospect7"
-    b = str(bg) if bg else "b6e3f4"
-    avatar_url = f"https://api.dicebear.com/9.x/adventurer/svg?seed={s}&backgroundColor={b}"
+def start_btn_click(e=None):
+    global started, player_name, player_position, avatar_url
+    name_in = document.getElementById("player-name").value.strip() or "Rookie"
+    pos_in = document.getElementById("player-position").value
+    seed_in = document.getElementById("avatar-seed").value.strip() or "prospect7"
+    bg_in = document.getElementById("kit-color").value
+    player_name = str(name_in)
+    player_position = str(pos_in)
+    avatar_url = f"https://api.dicebear.com/9.x/adventurer/svg?seed={seed_in}&backgroundColor={bg_in}"
+    document.getElementById("setup").style.display = "none"
+    document.getElementById("app").style.display = "block"
+    started = True
     render_all()
     log_msg(f"Welcome {player_name} ({player_position}). Age 16, Week 1. Press +1 WEEK to advance.", "log-muted")
     render_all()
 
-window.pyStart = create_proxy(start_func)
-window.pySwitchTab = create_proxy(switch_tab_func)
-window.pyAdvanceWeek = create_proxy(advance_week_func)
+def update_preview_func(e=None):
+    seed_in = document.getElementById("avatar-seed").value.strip() or "prospect7"
+    bg_in = document.getElementById("kit-color").value
+    document.getElementById("preview-img").src = f"https://api.dicebear.com/9.x/adventurer/svg?seed={seed_in}&backgroundColor={bg_in}"
+
+# Bind DOM events directly from Python after Pyodide loads (fixes GitHub Pages race)
+document.getElementById("start-btn").onclick = create_proxy(start_btn_click)
+document.getElementById("next-week-btn").onclick = create_proxy(advance_week_func)
+document.getElementById("avatar-seed").oninput = create_proxy(update_preview_func)
+document.getElementById("kit-color").onchange = create_proxy(update_preview_func)
+
+document.getElementById("tab-home").onclick = create_proxy(lambda e: switch_tab_func("home"))
+document.getElementById("tab-rest").onclick = create_proxy(lambda e: switch_tab_func("rest"))
+document.getElementById("tab-work").onclick = create_proxy(lambda e: switch_tab_func("work"))
+document.getElementById("tab-invest").onclick = create_proxy(lambda e: switch_tab_func("invest"))
+document.getElementById("tab-family").onclick = create_proxy(lambda e: switch_tab_func("family"))
+
 window.pyChoose18 = create_proxy(choose18_func)
   </script>
 </body>
