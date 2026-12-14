@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Prospects</title>
+  <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+  <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+  <style>
+    body { font-family: monospace; background: #111; color: #eee; padding: 2rem; max-width: 700px; margin: auto; }
+    #stats { background: #1e1e1e; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; line-height: 1.8; }
+    #log { white-space: pre-wrap; line-height: 1.5; margin-bottom: 1rem; min-height: 120px; }
+    #buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: #2a2a2a; color: #eee; border: 1px solid #444;
+      padding: 10px 14px; font-family: monospace; font-size: 14px;
+      cursor: pointer; border-radius: 4px;
+    }
+    button:hover { background: #3a3a3a; }
+  </style>
+</head>
+<body>
+  <h2>PROSPECTS v0.1</h2>
+  <div id="stats"></div>
+  <div id="log"></div>
+  <div id="buttons"></div>
+
+  <script type="py">
+from pyscript import document
+
+stats = {
+    "energy": 100,
+    "talent": 10,
+    "grades": 50,
+    "money": 20,
+}
+
+DAYS_TOTAL = 7
+current_day = 1
+game_over = False
+
+def clamp():
+    """Keep stats within sane limits."""
+    stats["energy"] = max(0, min(100, stats["energy"]))
+    stats["talent"] = max(0, min(100, stats["talent"]))
+    stats["grades"] = max(0, min(100, stats["grades"]))
+    stats["money"] = max(0, stats["money"])
+
+def update_stats():
+    el = document.getElementById("stats")
+    el.innerHTML = (
+        f"<b>Day {current_day} of {DAYS_TOTAL}</b><br>"
+        f"Energy: {stats['energy']} | Talent: {stats['talent']} | "
+        f"Grades: {stats['grades']} | Money: ${stats['money']}"
+    )
+
+def log(msg):
+    el = document.getElementById("log")
+    el.innerText += msg + "\n"
+
+def clear_buttons():
+    document.getElementById("buttons").innerHTML = ""
+
+def make_button(label, handler):
+    from pyscript import document as doc
+    btn = doc.createElement("button")
+    btn.innerText = label
+    btn.onclick = handler
+    doc.getElementById("buttons").appendChild(btn)
+
+# --- Actions ---
+def study(event=None):
+    stats["grades"] += 8
+    stats["energy"] -= 10
+    stats["money"] -= 3
+    after_action("You hit the books. Grades up, energy down, coffee money gone.")
+
+def train(event=None):
+    stats["talent"] += 5
+    stats["energy"] -= 25
+    stats["money"] -= 5
+    after_action("You grind on the pitch. Talent up, but you're knackered.")
+
+def rest(event=None):
+    stats["energy"] += 30
+    stats["money"] -= 2
+    after_action("You rest up. Energy restored. Snacks weren't free.")
+
+def socialize(event=None):
+    stats["grades"] -= 4
+    stats["energy"] -= 10
+    stats["money"] -= 10
+    after_action("You hang out with mates. Fun, but grades and wallet suffer.")
+
+def after_action(message):
+    global current_day, game_over
+    log(message)
+    clamp()
+    current_day += 1
+
+    if current_day > DAYS_TOTAL:
+        end_game()
+        return
+
+    clear_buttons()
+    update_stats()
+    build_buttons()
+
+def end_game():
+    global game_over
+    game_over = True
+    clear_buttons()
+    log("\n=== END OF WEEK ===")
+    log(f"Final stats -> Energy: {stats['energy']} | Talent: {stats['talent']} | "
+        f"Grades: {stats['grades']} | Money: ${stats['money']}")
+
+    # Simple verdict for v0.1
+    if stats["talent"] >= 30 and stats["grades"] >= 50:
+        log("Verdict: Scouts noticed you. Keep going.")
+    elif stats["grades"] < 30:
+        log("Verdict: You had fun, but the classroom suffered.")
+    else:
+        log("Verdict: Solid week. Room to grow.")
+
+    make_button("Play Again", lambda e: document.location.reload())
+
+def can_afford(cost):
+    if stats["money"] < cost:
+        log(f"Not enough money (need ${cost}, have ${stats['money']}). Pick something else.")
+        return False
+    return True
+
+def study_btn(event=None):
+    if not can_afford(3): return
+    study()
+
+def train_btn(event=None):
+    if stats["energy"] < 25:
+        log("Too tired to train. Rest first.")
+        return
+    if not can_afford(5): return
+    train()
+
+def rest_btn(event=None):
+    if not can_afford(2): return
+    rest()
+
+def socialize_btn(event=None):
+    if not can_afford(10): return
+    socialize()
+
+def build_buttons():
+    make_button("Study (-$3, +8 grades)", study_btn)
+    make_button("Train (-$5, -25 energy, +5 talent)", train_btn)
+    make_button("Rest (-$2, +30 energy)", rest_btn)
+    make_button("Socialize (-$10, -4 grades)", socialize_btn)
+
+# --- Start ---
+update_stats()
+log("A week in the life of a young footballer. Choose wisely.\n")
+build_buttons()
+  </script>
+</body>
+</html>
